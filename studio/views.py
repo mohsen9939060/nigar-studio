@@ -40,7 +40,7 @@ def body(request):
 
 
 def fnum(v, default=0.0):
-    """Tolerant float: bad input becomes the default instead of a 500 / عدد نامعتبر خطای ۵۰۰ نمی‌دهد."""
+    """Tolerant float: bad input becomes the default instead of a 500."""
     try:
         x = float(v if v not in (None, "") else default)
     except (TypeError, ValueError):

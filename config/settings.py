@@ -1,6 +1,5 @@
 """
 Nigar Studio — settings. Everything is configurable via .env or environment variables.
-تنظیمات استودیو نگار — همه‌چیز از طریق فایل .env یا متغیرهای محیطی قابل تغییر است.
 """
 import os
 import sys
@@ -8,11 +7,11 @@ import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-STUDIO_VERSION = "1.16.0"
+STUDIO_VERSION = "1.17.0"
 
 
 def _load_dotenv(path):
-    """Read .env without any external library / خواندن .env بدون کتابخانه‌ی خارجی."""
+    """Read .env without any external library."""
     if not path.exists():
         return
     for raw in path.read_text(encoding="utf-8").splitlines():
@@ -71,7 +70,7 @@ MIDDLEWARE = [
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "studio.middleware.LoginRequiredMiddleware",
 ]
-try:  # whitenoise is optional in development / در توسعه اختیاری است
+try:  # whitenoise is optional in development.
     import whitenoise  # noqa: F401
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
     _STATIC_BACKEND = "whitenoise.storage.CompressedStaticFilesStorage"

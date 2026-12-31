@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.16.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.17.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -34,7 +34,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 5  Error log + copyable diagnostics page (v1.14.0)
 ✅ 6  setup/run scripts hardening (Windows secret key, postgres)
 ✅ 7  Single engine manifest (studio/engine_manifest.json, v1.16.0)
-⏳ 8  Translate non-English comments (in small batches)
+⏳ 8  Translate non-English comments (batch 1 Python done in v1.17.0)
 ⏳ 9  Accessibility, then design tokens + 5 UI themes (needs approval)
 
 ## 5. Open bugs / risks
@@ -50,6 +50,10 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+
+## Verification (stage 8 batch 1)
+Passed: AST comparison without docstrings shows no code change (26 files); manage.py test (38);
+ci.sh entries (26/26).
 
 ## Verification (stage 7, Ubuntu container)
 Passed: script order of the home and editor pages identical before and after; manage.py test (38);
@@ -85,10 +89,9 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. "5 themes" for the UI only (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-Stage 8 (v1.17.0): translate non-English code comments to English, in small batches.
-Batch 1: config/*.py and studio/*.py (including services/). Comments and docstrings only; user-facing
-strings and error messages stay as they are.
-Done when: ci.sh and manage.py test are green and a token comparison shows only comments/docstrings changed.
+Stage 8 batch 2, the last one (v1.18.0): about 30 comments, mostly file headers, in 24 files:
+studio/static/studio/js (engine/ and i18n.js), setup.sh, .env.example. Comments only.
+Done when: ci.sh and manage.py test are green and a comment-free token comparison shows identical code.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -100,3 +103,4 @@ Done when: ci.sh and manage.py test are green and a token comparison shows only 
 - v1.14.0 (stage 5): error log, diagnostics page, 33 Django tests.
 - v1.15.0 (stage 6): hardened setup/run scripts, tools/env_setup.py.
 - v1.16.0 (stage 7): single engine manifest.
+- v1.17.0 (stage 8, batch 1): English-only comments in Python files.

@@ -6,7 +6,7 @@ OPEN_PREFIXES = ("/accounts/", "/static/", "/healthz", "/admin/")
 
 
 class LoginRequiredMiddleware:
-    """If STUDIO_LOGIN_REQUIRED=1 every page and API needs a login / اگر فعال باشد ورود اجباری است."""
+    """If STUDIO_LOGIN_REQUIRED=1 every page and API needs a login."""
 
     def __init__(self, get_response):
         self.get_response = get_response

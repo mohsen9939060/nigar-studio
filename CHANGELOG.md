@@ -171,3 +171,6 @@
 
 ## 1.16.0
 - Engine load order lives only in `studio/engine_manifest.json` (Django, home page and Node tests read it). No behaviour change.
+
+## 1.17.0
+- Comments and docstrings in `config/` and `studio/` Python files are English only. No code change.

@@ -1,7 +1,6 @@
 """
 .nigar bundle: a zip with project.json + every asset used by the project.
 Lets you move a project between machines, back it up, or share it.
-بسته‌ی .nigar: یک zip شامل project.json و همه‌ی فایل‌های پروژه — برای پشتیبان‌گیری و انتقال.
 """
 import hashlib
 import io

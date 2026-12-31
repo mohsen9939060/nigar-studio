@@ -1,7 +1,6 @@
 """
 Optional narration voices (text → speech) with the free `edge-tts` package (pip install edge-tts, needs internet).
 Kurdish (Sorani) has no good online voice → record your own voice or upload a file for Kurdish.
-صدای گوینده‌ی خودکار (اختیاری) با بسته‌ی edge-tts؛ برای کردی سورانی صدای خودتان را ضبط کنید.
 """
 import asyncio
 

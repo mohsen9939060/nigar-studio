@@ -2,7 +2,6 @@
 Optional AI: turn a topic or rough notes into a ready storyboard (list of scenes).
 Works with the Anthropic API or a local Ollama server. The browser validates & normalises every scene,
 so the model can never break a project.
-هوش مصنوعی اختیاری: از یک موضوع یا یادداشت خام، استوری‌برد کامل (فهرست صحنه‌ها) می‌سازد.
 """
 import json
 import re

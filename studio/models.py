@@ -36,7 +36,7 @@ class Project(models.Model):
 
 
 class ProjectVersion(models.Model):
-    """History snapshot (automatic every ~8 minutes of work, or manual) / تاریخچه‌ی نسخه‌ها."""
+    """History snapshot (automatic every ~8 minutes of work, or manual)."""
     project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="versions")
     data = models.TextField()
     title = models.CharField(max_length=200, default="")
