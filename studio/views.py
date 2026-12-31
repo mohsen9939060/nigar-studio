@@ -1,5 +1,6 @@
 import hashlib
 import json
+import tempfile
 from datetime import timedelta
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from .models import Asset, Project, ProjectVersion
 from .services import ai as aisvc
+from .services import backup as backupsvc
 from .services import bundle as bundlesvc
 from .services import tts as ttssvc
 
@@ -235,6 +237,28 @@ def api_import(request):
         return bad("not a nigar bundle")
     p = Project.objects.create(title=title, data=s, lang=str(data.get("lang", "fa"))[:4], scenes_count=len(data.get("scenes", [])))
     return JsonResponse({"ok": True, **row(p)})
+
+
+# ------------------------------------------------------------------ full backup
+@require_GET
+def api_backup(request):
+    tmp = tempfile.TemporaryFile()  # disk, not memory; removed when the response closes it
+    backupsvc.write(tmp)
+    tmp.seek(0)
+    name = f"nigar-backup-{timezone.localtime():%Y%m%d-%H%M}.zip"
+    return FileResponse(tmp, as_attachment=True, filename=name, content_type="application/zip")
+
+
+@require_POST
+def api_backup_restore(request):
+    f = request.FILES.get("file")
+    if not f:
+        return bad("no file")
+    try:
+        counts = backupsvc.restore(f, MIMES, MAX_ASSET_BYTES * 4)
+    except ValueError as e:
+        return bad(str(e))
+    return JsonResponse({"ok": True, **counts})
 
 
 # ------------------------------------------------------------------ assets

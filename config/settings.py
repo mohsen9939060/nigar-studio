@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-STUDIO_VERSION = "1.11.0"
+STUDIO_VERSION = "1.12.0"
 
 
 def _load_dotenv(path):

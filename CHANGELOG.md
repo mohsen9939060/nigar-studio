@@ -143,3 +143,9 @@
 - GitHub Actions workflow `tests`: Django checks and tests, plus every JavaScript test; logs uploaded as an artifact.
 - `tools/test/ci.sh` runs all JavaScript tests and prints a result table.
 - Repository is now public: stricter `.gitignore`, pre-publication checks in the manual, rule updated.
+
+
+## 1.12.0 — full backup (server side)
+- `GET /api/backup/`: every project, version and asset in one zip.
+- `POST /api/backup/restore/` (field `file`): only adds data, all or nothing, rebuilds lost asset files.
+- 3 new tests. No UI yet (stage 4b). No database or dependency change.

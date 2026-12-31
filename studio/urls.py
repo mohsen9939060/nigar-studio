@@ -14,6 +14,8 @@ urlpatterns = [
     path("api/projects/<int:pk>/bundle/", v.api_bundle),
     path("api/projects/<int:pk>/versions/", v.api_versions),
     path("api/projects/<int:pk>/versions/<int:vid>/restore/", v.api_version_restore),
+    path("api/backup/", v.api_backup),
+    path("api/backup/restore/", v.api_backup_restore),
     path("api/assets/", v.api_assets),
     path("api/assets/<int:pk>/", v.api_asset),
     path("api/stats/", v.api_stats),

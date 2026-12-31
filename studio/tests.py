@@ -162,6 +162,67 @@ class BundleTests(TestCase):
         self.assertEqual(r.status_code, 400)
 
 
+@override_settings(MEDIA_ROOT=_MEDIA)
+class BackupTests(TestCase):
+    def make(self):
+        a = bundle.store(PNG, "pic.png", "image", "image/png")
+        data = json.dumps({"scenes": [{"bg": {"asset": a.pk}}]})
+        p = Project.objects.create(title="سلام", data=data, starred=True)
+        Asset.objects.filter(pk=a.pk).update(project=p)
+        ProjectVersion.objects.create(project=p, data=data, note="v", auto=False)
+        return a, p
+
+    def download(self):
+        return b"".join(self.client.get("/api/backup/").streaming_content)
+
+    def upload(self, blob):
+        return self.client.post("/api/backup/restore/", {"file": SimpleUploadedFile("b.zip", blob)})
+
+    def test_roundtrip_into_empty_database(self):
+        a, p = self.make()
+        stamp = p.updated_at
+        blob = self.download()
+        a.file.delete(save=False)
+        Project.objects.all().delete()
+        Asset.objects.all().delete()
+        self.assertEqual(js(self.upload(blob)), {"ok": True, "projects": 1, "assets": 1})
+        q, b = Project.objects.get(), Asset.objects.get()
+        self.assertEqual((q.title, q.starred, q.updated_at), ("سلام", True, stamp))
+        self.assertEqual(q.payload()["scenes"][0]["bg"]["asset"], b.pk)
+        self.assertEqual(json.loads(q.versions.get().data)["scenes"][0]["bg"]["asset"], b.pk)
+        self.assertEqual(b.project_id, q.pk)
+        with b.file.open("rb") as fh:
+            self.assertEqual(fh.read(), PNG)
+
+    def test_restore_only_adds_and_repairs_lost_files(self):
+        a, p = self.make()
+        blob = self.download()
+        a.file.delete(save=False)
+        self.assertEqual(js(self.upload(blob))["assets"], 0)
+        self.assertEqual((Project.objects.count(), Asset.objects.count()), (2, 1))
+        a.refresh_from_db()
+        self.assertTrue(a.file.storage.exists(a.file.name))
+
+    def test_malformed_input_changes_nothing(self):
+        def packed(meta):
+            buf = io.BytesIO()
+            with zipfile.ZipFile(buf, "w") as z:
+                z.writestr("backup.json", meta)
+                z.writestr("assets/1", b"fresh bytes")
+            return buf.getvalue()
+
+        asset = {"id": 1, "name": "x", "kind": "image", "mime": "text/html", "width": 0, "height": 0,
+                 "duration": 0, "source": "upload"}
+        head = {"magic": "nigar-studio-backup", "format": 1}
+        broken = json.dumps({**head, "assets": [asset], "projects": [{"data": []}]})
+        for blob in (b"junk", packed("[]"), packed("{"), packed("[" * 100000), packed(broken)):
+            r = self.upload(blob)
+            self.assertEqual(r.status_code, 400)
+        self.assertEqual((Project.objects.count(), Asset.objects.count()), (0, 0))
+        self.upload(packed(json.dumps({**head, "assets": [asset], "projects": []})))
+        self.assertEqual(Asset.objects.get().mime, "application/octet-stream")
+
+
 class AITests(TestCase):
     def test_extract_json_tolerates_fences_and_chatter(self):
         o = ai.extract_json('Here you go:\n```json\n{"title":"a {b}","scenes":[{"type":"title","data":{}}]}\n```\nThanks')
