@@ -1,6 +1,7 @@
 {% extends "studio/base.html" %}
 {% load static %}
 {% block title %}Nigar Studio{% endblock %}
+{% block bodyclass %}home{% endblock %}
 {% block body %}
 {% csrf_token %}
 <header class="top">
@@ -19,7 +20,7 @@
       <button class="btn btn-primary btn-lg" id="btn-new"><span data-i18n="new_project">New project</span></button>
       <button class="btn btn-lg" id="btn-text" data-i18n="from_text">From text</button>
       <button class="btn btn-lg" id="btn-ai" data-i18n="ai_make">AI storyboard</button>
-      <label class="btn btn-lg btn-ghost" for="imp-file" data-i18n="import_project">Import .nigar</label><input id="imp-file" type="file" accept=".nigar,.zip" hidden>
+      <button type="button" class="btn btn-lg btn-ghost" id="btn-import" data-i18n="import_project">Import .nigar</button><input id="imp-file" type="file" accept=".nigar,.zip" hidden>
     </div>
     <div class="feat">
       <div class="card"><b data-i18n="f1_t">23 scene types</b><span data-i18n="f1_d">Bullets, charts, code, formulas, quizzes, mind maps…</span></div>
@@ -32,8 +33,8 @@
     <div class="sec-h"><h2 data-i18n="start_from">Start from a template</h2></div>
     <div class="tpl-row" id="tpls"></div>
     <div class="sec-h"><h2 data-i18n="my_projects">My projects</h2><span class="chip" id="pcount"></span><span class="sp"></span>
-      <input class="input" id="q" style="max-width:240px" data-i18n-ph="search" type="search">
-      <select class="select" id="sort" style="max-width:170px"><option value="updated" data-i18n="sort_recent">Recent</option><option value="title" data-i18n="sort_title">Title</option><option value="dur" data-i18n="sort_dur">Length</option></select>
+      <input class="input" id="q" data-i18n-label="search" style="max-width:240px" data-i18n-ph="search" type="search">
+      <select class="select" id="sort" data-i18n-label="sort_label" style="max-width:170px"><option value="updated" data-i18n="sort_recent">Recent</option><option value="title" data-i18n="sort_title">Title</option><option value="dur" data-i18n="sort_dur">Length</option></select>
     </div>
     <div class="projs" id="projs"></div>
     <div class="sec-h"><h2 id="bk-h" data-i18n="bk_title">Backup and restore</h2></div>

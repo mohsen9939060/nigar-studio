@@ -14,6 +14,7 @@
       root.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = I.t(el.dataset.i18n)));
       root.querySelectorAll("[data-i18n-html]").forEach((el) => (el.innerHTML = I.t(el.dataset.i18nHtml)));
       root.querySelectorAll("[data-i18n-ph]").forEach((el) => el.setAttribute("placeholder", I.t(el.dataset.i18nPh)));
+      root.querySelectorAll("[data-i18n-label]").forEach((el) => el.setAttribute("aria-label", I.t(el.dataset.i18nLabel)));
       root.querySelectorAll("[data-i18n-title]").forEach((el) => { el.setAttribute("title", I.t(el.dataset.i18nTitle)); el.setAttribute("aria-label", I.t(el.dataset.i18nTitle)); });
     },
     setLang(l, silent) {
@@ -54,17 +55,26 @@
 
   // ---- dialog --------------------------------------------------------------------------------------------------------------------------
   /** NS.dialog({title, body(node|fn), buttons:[{label, kind, onclick(close), keep}], width, onclose}) → {close, el, body} */
+  let dlgSeq = 0;
+  const FOCUSABLE = "a[href],button:not([disabled]),input:not([type=hidden]):not([disabled]):not([hidden]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex='-1'])";
   NS.dialog = (o) => {
+    const tid = "dlg-t" + ++dlgSeq;
     const prev = document.activeElement, body = h("div", { class: "dlg-b" }), foot = o.buttons && o.buttons.length ? h("div", { class: "dlg-f" }) : null;
-    const veil = h("div", { class: "veil", onmousedown: (e) => { if (e.target === veil && !o.modal) close(); } }), dlg = h("div", { class: "dlg " + (o.class || ""), role: "dialog", "aria-modal": "true", style: { "--w": (o.width || 640) + "px" } },
-      o.title !== false ? h("div", { class: "dlg-h" }, o.icon ? NS.icon(o.icon, 22) : null, h("h3", {}, o.title || ""), h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "close", onclick: () => close() }, NS.icon("x"))) : null, body, foot);
+    const veil = h("div", { class: "veil", onmousedown: (e) => { if (e.target === veil && !o.modal) close(); } }), dlg = h("div", { class: "dlg " + (o.class || ""), role: "dialog", "aria-modal": "true", tabindex: "-1", "aria-labelledby": o.title !== false && tid, style: { "--w": (o.width || 640) + "px" } },
+      o.title !== false ? h("div", { class: "dlg-h" }, o.icon ? NS.icon(o.icon, 22) : null, h("h3", { id: tid }, o.title || ""), h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "close", onclick: () => close() }, NS.icon("x"))) : null, body, foot);
     veil.append(dlg); document.body.append(veil);
     function close(v) { document.removeEventListener("keydown", key, true); veil.remove(); if (prev && prev.focus) try { prev.focus(); } catch (e) {} if (o.onclose) o.onclose(v); }
-    function key(e) { if (e.key === "Escape" && document.body.lastElementChild === veil || (e.key === "Escape" && veil.parentNode && [...document.querySelectorAll(".veil")].pop() === veil)) { e.stopPropagation(); close(); } }
+    function key(e) {
+      if ([...document.querySelectorAll(".veil")].pop() !== veil || openMenu) return;
+      if (e.key === "Escape") { e.stopPropagation(); close(); return; }
+      if (e.key !== "Tab") return;
+      const list = [...dlg.querySelectorAll(FOCUSABLE)], first = list[0] || dlg, last = list[list.length - 1] || dlg, at = document.activeElement;
+      if (!dlg.contains(at) || at === dlg || at === (e.shiftKey ? first : last)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    }
     document.addEventListener("keydown", key, true);
     const b = typeof o.body === "function" ? o.body(body, close) : o.body; if (b) body.append(b);
     (o.buttons || []).forEach((bt) => foot.append(h("button", { class: "btn " + (bt.kind ? "btn-" + bt.kind : ""), disabled: bt.disabled, onclick: (e) => { const r = bt.onclick ? bt.onclick(close, e) : undefined; if (!bt.keep && r !== false) close(bt.value); } }, bt.label)));
-    I.apply(veil); setTimeout(() => { const f = dlg.querySelector("[autofocus],input:not([type=hidden]),textarea,select") || dlg.querySelector(".btn-primary"); if (f && !o.noFocus) f.focus(); }, 30);
+    I.apply(veil); setTimeout(() => { const f = dlg.querySelector("[autofocus],input:not([type=hidden]),textarea,select") || dlg.querySelector(".btn-primary") || (foot && foot.querySelector("button")) || dlg; if (!o.noFocus) f.focus(); }, 30);
     return { close, el: dlg, body, foot, veil };
   };
   NS.confirm = (msg, o = {}) => new Promise((res) => NS.dialog({ title: o.title || I.t("confirm"), width: 440, body: h("p", { style: { margin: 0, lineHeight: 1.8 } }, msg), onclose: (v) => res(!!v), buttons: [{ label: I.t("cancel"), value: 0 }, { label: o.ok || I.t("ok"), kind: o.danger ? "danger" : "primary", value: 1 }] }));
@@ -72,13 +82,25 @@
 
   // ---- context menu ----------------------------------------------------------------------------------------------------------------------
   let openMenu = null;
-  NS.closeMenu = () => { if (openMenu) { openMenu.remove(); openMenu = null; } };
+  let menuOrigin = null;
+  NS.closeMenu = () => {
+    if (!openMenu) return;
+    const inside = openMenu.contains(document.activeElement); openMenu.remove(); openMenu = null;
+    if (inside && menuOrigin && menuOrigin.isConnected) menuOrigin.focus();
+  };
+  function menuKeys(e) {
+    const items = [...e.currentTarget.querySelectorAll("button:not([disabled])")], i = items.indexOf(document.activeElement), n = items.length;
+    const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: n - 1 }[e.key];
+    if (to !== undefined && n) { e.preventDefault(); items[(to + n) % n].focus(); }
+    else if (e.key === "Tab" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); NS.closeMenu(); }
+  }
   /** items: [{label, icon, onclick, danger, disabled, sub:'text header'} | 'sep'] ; anchor: element or {x,y} */
   NS.menu = (anchor, items) => {
-    NS.closeMenu(); const m = h("div", { class: "menu", role: "menu" });
+    NS.closeMenu(); menuOrigin = document.activeElement; const m = h("div", { class: "menu", role: "menu", onkeydown: menuKeys });
     items.forEach((it) => { if (it === "sep") m.append(h("div", { class: "sep" })); else if (it.header) m.append(h("div", { class: "sub" }, it.header)); else m.append(h("button", { class: it.danger ? "danger" : "", disabled: it.disabled, role: "menuitem", onclick: () => { NS.closeMenu(); it.onclick && it.onclick(); } }, it.icon ? NS.icon(it.icon, 16) : null, h("span", { style: { flex: 1 } }, it.label), it.hint ? h("span", { class: "kbd" }, it.hint) : null)); });
     document.body.append(m); openMenu = m; const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : { left: anchor.x, right: anchor.x, top: anchor.y, bottom: anchor.y }, w = m.offsetWidth, hh = m.offsetHeight, rtl = NS.dir() === "rtl";
     let x = rtl ? r.right - w : r.left, y = r.bottom + 6; if (x + w > innerWidth - 8) x = innerWidth - w - 8; if (x < 8) x = 8; if (y + hh > innerHeight - 8) y = Math.max(8, r.top - hh - 6); m.style.left = x + "px"; m.style.top = y + "px";
+    const first = m.querySelector("button:not([disabled])"); if (first) first.focus();
     setTimeout(() => { const off = (e) => { if (!m.contains(e.target)) { NS.closeMenu(); document.removeEventListener("mousedown", off, true); document.removeEventListener("keydown", esc, true); } }, esc = (e) => { if (e.key === "Escape") { NS.closeMenu(); document.removeEventListener("mousedown", off, true); document.removeEventListener("keydown", esc, true); } }; document.addEventListener("mousedown", off, true); document.addEventListener("keydown", esc, true); }, 0);
     return m;
   };

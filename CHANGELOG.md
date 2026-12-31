@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0
+- Accessibility (home page): dialogs trap focus and are named by their title; destructive confirms focus Cancel; menus work by keyboard; Import .nigar is reachable by keyboard; search/sort/select fields are labelled; focus survives redraws; 44px targets; darker light-mode primary colour (contrast).
+- New test: a11y_ui.
+
 ## 1.0.0 — first release
 - Standalone presentation / video studio extracted and re-imagined from the Wishenigar "Presentation Studio".
 - 23 scene types (title, section, bullets, text, quote, term, compare, steps, timeline, cards, stats, chart, table, code, formula, quiz, mind map, verse, timer, outro, image, split, free canvas).

@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.18.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.19.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -35,7 +35,9 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 6  setup/run scripts hardening (Windows secret key, postgres)
 ✅ 7  Single engine manifest (studio/engine_manifest.json, v1.16.0)
 ✅ 8  Translate non-English comments (v1.17.0, v1.18.0)
-⏳ 9  Accessibility, then design tokens + 5 UI themes (needs approval)
+✅ 9a Accessibility of the home page and dialogs (v1.19.0)
+⏳ 9b Accessibility of the editor (needs approval)
+⏳ 9c Design tokens + 5 UI themes (needs approval)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -50,6 +52,12 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+
+## Verification (stage 9a)
+Passed: manage.py test (38); ci.sh (27/27 incl. a11y_ui); headless Chromium 360px, fa and en, home page and
+new-project dialog: no horizontal scroll, controls at least 44px high.
+UNVERIFIED: a real screen reader, manual keyboard pass in a desktop browser, GitHub Actions run.
+Deferred findings: the language button's accessible name is "Language", not the visible name; editor not audited.
 
 ## Verification (stage 8 batch 2)
 Passed: JS tokens identical without comments (41 engine files); non-comment lines of setup.sh and
@@ -93,10 +101,9 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. "5 themes" for the UI only (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-Stage 9a (v1.19.0): accessibility of the home page and its dialogs.
-Files: templates/studio/{base,home}.html, js/{common,home,newproject}.js, css/app.css, tests under tools/test.
-Tasks: audit first (keyboard only, focus order and trap in dialogs, labels of icon buttons, contrast in both
-colour modes, 44px targets at 360px), then fix only the findings. No redesign; editor and themes are later steps.
+Stage 9b (v1.20.0): accessibility of the editor.
+Files: templates/studio/editor.html, js/editor/*.js, css/app.css, tools/test.
+Tasks: audit first (keyboard only, labels of icon buttons, focus kept across redraws, 44px), then fix findings.
 Done when: ci.sh and manage.py test are green and each finding is listed as fixed or deferred.
 
 ## 8. CHANGELOG
@@ -111,3 +118,4 @@ Done when: ci.sh and manage.py test are green and each finding is listed as fixe
 - v1.16.0 (stage 7): single engine manifest.
 - v1.17.0 (stage 8, batch 1): English-only comments in Python files.
 - v1.18.0 (stage 8, batch 2): English-only comments everywhere.
+- v1.19.0 (stage 9a): accessibility of the home page and dialogs, a11y_ui test.
