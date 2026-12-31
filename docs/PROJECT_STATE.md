@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.14.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.15.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -31,7 +31,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 4a Full backup/restore: service, API, tests (v1.12.0)
 ✅ 4b Full backup/restore: UI on the home page (v1.13.0)
 ✅ 5  Error log + copyable diagnostics page (v1.14.0)
-⏳ 6  setup/run scripts hardening (Windows secret key, postgres)
+✅ 6  setup/run scripts hardening (Windows secret key, postgres)
 ⏳ 7  Single engine manifest (order is duplicated in views.py, home.html, tools/test/harness.js)
 ⏳ 8  Translate non-English comments (in small batches)
 ⏳ 9  Accessibility, then design tokens + 5 UI themes (needs approval)
@@ -49,6 +49,12 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+
+## Verification (stage 6, Ubuntu container, Python 3.12)
+Passed: setup.sh twice on a clean copy (.env unchanged, existing table kept), run.sh + /healthz, missing Python,
+broken .venv repair, missing venv module, postgres branch installs psycopg (no server: clear error);
+ci.sh entries (26/26), manage.py test (36).
+UNVERIFIED: setup.bat and run.bat on Windows; a successful PostgreSQL migration.
 
 ## Verification (stage 5, Ubuntu container, Node 22, Python 3.12)
 Passed: every entry of ci.sh (run one by one, 26/26 incl. diag_ui), manage.py test (33),
@@ -73,12 +79,12 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. "5 themes" for the UI only (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-Stage 6 (v1.15.0): harden setup/run scripts.
-Files: setup.sh, setup.bat, run.sh, run.bat, .env.example, docs/Manual.html.
-Tasks: setup.bat generates a random secret key instead of copying the placeholder; honour
-requirements-postgres.txt when STUDIO_DB=postgres; clear messages for missing Python or venv;
-re-running setup must never overwrite an existing .env or database.
-Done when: setup.sh works twice on a clean copy, ci.sh is green; setup.bat marked UNVERIFIED until the owner runs it.
+Stage 7 (v1.16.0): single engine manifest.
+Files: a new manifest file, studio/views.py (ENGINE_JS), templates/studio/home.html, tools/test/harness.js
+and any other place that repeats the engine file order (search first).
+Tasks: keep the script load order in one place that Django, the home page and the Node tests all read;
+no change in load order or behaviour.
+Done when: ci.sh and manage.py test are green and a test fails if a listed engine file is missing.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -88,3 +94,4 @@ Done when: setup.sh works twice on a clean copy, ci.sh is green; setup.bat marke
 - v1.12.1: fixed B5 (asset content-type allow-list), 30 Django tests.
 - v1.13.0 (stage 4b): backup/restore UI on the home page, backup_ui test.
 - v1.14.0 (stage 5): error log, diagnostics page, 33 Django tests.
+- v1.15.0 (stage 6): hardened setup/run scripts, tools/env_setup.py.

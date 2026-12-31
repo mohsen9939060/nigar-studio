@@ -408,3 +408,48 @@ class DiagnosticsTests(TestCase):
         r = self.client.get("/diagnostics/")
         self.assertContains(r, settings.STUDIO_VERSION)
         self.assertNotContains(r, settings.SECRET_KEY)
+
+
+class EnvSetupTests(TestCase):
+    def _run(self, root, *args, **env):
+        import os
+        import subprocess
+        import sys
+        from django.conf import settings
+        clean = {k: v for k, v in os.environ.items() if k != "STUDIO_DB"}
+        return subprocess.run([sys.executable, str(settings.BASE_DIR / "tools" / "env_setup.py"), "--root", str(root), *args],
+                              check=True, capture_output=True, text=True, env={**clean, **env}).stdout.strip()
+
+    def test_env_is_created_once_with_a_random_key(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / ".env.example").write_text("DJANGO_SECRET_KEY=change-me-to-a-long-random-string\n")
+            self._run(root)
+            first = (root / ".env").read_text()
+            self.assertNotIn("change-me", first)
+            self.assertGreater(len(first.strip().split("=", 1)[1]), 40)
+            self._run(root)
+            self.assertEqual((root / ".env").read_text(), first)
+
+    def test_old_placeholder_key_is_reported_not_rewritten(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            text = "DJANGO_SECRET_KEY=change-me-to-a-long-random-string\n"
+            (root / ".env.example").write_text(text)
+            (root / ".env").write_text(text)
+            self.assertIn("WARNING", self._run(root))
+            self.assertEqual((root / ".env").read_text(), text)
+
+    def test_database_choice(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertEqual(self._run(root, "--db"), "sqlite")
+            (root / ".env").write_text(' STUDIO_DB = "postgres"\r\n')
+            self.assertEqual(self._run(root, "--db"), "postgres")
+            self.assertEqual(self._run(root, "--db", STUDIO_DB="sqlite"), "sqlite")

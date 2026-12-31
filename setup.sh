@@ -1,14 +1,25 @@
 #!/usr/bin/env bash
-# One-time setup: virtualenv + packages + database.  /  راه‌اندازی یک‌باره  /  دامەزراندنی یەکجار
-set -e
+# One-time setup: virtualenv + packages + database.  Safe to run again.
+# راه‌اندازی یک‌باره / دامەزراندنی یەکجار
+set -euo pipefail
 cd "$(dirname "$0")"
+fail() { echo "ERROR: $*" >&2; exit 1; }
+
 PY=${PYTHON:-python3}
-$PY -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ is required"' || { echo "Python 3.10+ is required"; exit 1; }
-[ -d .venv ] || $PY -m venv .venv
+command -v "$PY" >/dev/null 2>&1 || fail "$PY not found. Install Python 3.10+ (Debian/Ubuntu: sudo apt install python3 python3-venv)."
+"$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' || fail "Python 3.10+ is required."
+
+# A failed first attempt can leave .venv without pip; running venv again repairs it.
+if [ ! -x .venv/bin/pip ] || [ ! -f .venv/bin/activate ]; then
+  "$PY" -m venv .venv || fail "Could not create .venv. Debian/Ubuntu: sudo apt install python3-venv, then run ./setup.sh again."
+fi
 . .venv/bin/activate
-pip install --upgrade pip >/dev/null
-if [ "${STUDIO_DB:-}" = "postgres" ] || grep -qs '^STUDIO_DB=postgres' .env 2>/dev/null; then pip install -r requirements-postgres.txt; else pip install -r requirements.txt; fi
-[ -f .env ] || { cp .env.example .env; sed -i.bak "s/change-me-to-a-long-random-string/$($PY -c 'import secrets;print(secrets.token_urlsafe(48))')/" .env && rm -f .env.bak; echo "→ created .env with a fresh secret key"; }
-python manage.py migrate
+
+python tools/env_setup.py
+req=requirements.txt
+[ "$(python tools/env_setup.py --db)" = "postgres" ] && req=requirements-postgres.txt
+python -m pip install --upgrade pip >/dev/null || fail "pip failed. Check the internet connection."
+python -m pip install -r "$req" || fail "Installing $req failed. Check the internet connection."
+python manage.py migrate || fail "Database migration failed. Check the database settings in .env."
 echo
 echo "✓ Done. Start with:  ./run.sh   then open  http://127.0.0.1:8000"

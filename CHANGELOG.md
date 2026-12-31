@@ -163,3 +163,8 @@
 - Diagnostics page (`/diagnostics/`) with a copyable report; browser error capture.
 - Rotating server log in `logs/` that never stores messages or exception texts.
 - Manual: removed two outdated troubleshooting rows (bugs fixed in 1.10.1).
+
+## 1.15.0
+- Setup: shared `tools/env_setup.py` (random key, `.env` mode 0600, never overwritten); `setup.bat` now honours PostgreSQL.
+- Clear errors for missing Python or venv; a half-created `.venv` is repaired; `run` scripts stop if migration fails.
+- `.gitattributes`: CRLF for `.bat`, LF for `.sh`.
