@@ -168,3 +168,6 @@
 - Setup: shared `tools/env_setup.py` (random key, `.env` mode 0600, never overwritten); `setup.bat` now honours PostgreSQL.
 - Clear errors for missing Python or venv; a half-created `.venv` is repaired; `run` scripts stop if migration fails.
 - `.gitattributes`: CRLF for `.bat`, LF for `.sh`.
+
+## 1.16.0
+- Engine load order lives only in `studio/engine_manifest.json` (Django, home page and Node tests read it). No behaviour change.

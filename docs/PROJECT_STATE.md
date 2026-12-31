@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.15.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.16.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -18,7 +18,8 @@ CHANGELOG and tests show they shipped (stale plan files).
 
 ## 3. File map
 - config/settings.py: env config, STUDIO_VERSION
-- studio/views.py: pages + JSON API, ENGINE_JS/EDITOR_JS load order
+- studio/views.py: pages + JSON API, EDITOR_JS load order
+- studio/engine_manifest.json + engine.py: the only list of engine files and their load order
 - studio/models.py: Project, ProjectVersion, Asset; services/: ai, tts, bundle (.nigar), backup (all data)
 - static/studio/js/engine/ (renderer), js/editor/ (UI), js/i18n.js, css/app.css
 - templates/studio/{base,home,editor}.html
@@ -32,7 +33,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 4b Full backup/restore: UI on the home page (v1.13.0)
 ✅ 5  Error log + copyable diagnostics page (v1.14.0)
 ✅ 6  setup/run scripts hardening (Windows secret key, postgres)
-⏳ 7  Single engine manifest (order is duplicated in views.py, home.html, tools/test/harness.js)
+✅ 7  Single engine manifest (studio/engine_manifest.json, v1.16.0)
 ⏳ 8  Translate non-English comments (in small batches)
 ⏳ 9  Accessibility, then design tokens + 5 UI themes (needs approval)
 
@@ -49,6 +50,11 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+
+## Verification (stage 7, Ubuntu container)
+Passed: script order of the home and editor pages identical before and after; manage.py test (38);
+ci.sh entries (26/26).
+UNVERIFIED: nothing new beyond earlier stages.
 
 ## Verification (stage 6, Ubuntu container, Python 3.12)
 Passed: setup.sh twice on a clean copy (.env unchanged, existing table kept), run.sh + /healthz, missing Python,
@@ -79,12 +85,10 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. "5 themes" for the UI only (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-Stage 7 (v1.16.0): single engine manifest.
-Files: a new manifest file, studio/views.py (ENGINE_JS), templates/studio/home.html, tools/test/harness.js
-and any other place that repeats the engine file order (search first).
-Tasks: keep the script load order in one place that Django, the home page and the Node tests all read;
-no change in load order or behaviour.
-Done when: ci.sh and manage.py test are green and a test fails if a listed engine file is missing.
+Stage 8 (v1.17.0): translate non-English code comments to English, in small batches.
+Batch 1: config/*.py and studio/*.py (including services/). Comments and docstrings only; user-facing
+strings and error messages stay as they are.
+Done when: ci.sh and manage.py test are green and a token comparison shows only comments/docstrings changed.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -95,3 +99,4 @@ Done when: ci.sh and manage.py test are green and a test fails if a listed engin
 - v1.13.0 (stage 4b): backup/restore UI on the home page, backup_ui test.
 - v1.14.0 (stage 5): error log, diagnostics page, 33 Django tests.
 - v1.15.0 (stage 6): hardened setup/run scripts, tools/env_setup.py.
+- v1.16.0 (stage 7): single engine manifest.

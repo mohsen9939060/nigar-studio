@@ -372,10 +372,12 @@ class Pages(TestCase):
 
     def test_every_script_in_the_editor_exists(self):
         from pathlib import Path
-        from .views import EDITOR_JS, ENGINE_JS
-        base = Path(__file__).resolve().parent / "static" / "studio" / "js"
-        for n in ENGINE_JS:
-            self.assertTrue((base / "engine" / f"{n}.js").exists(), n)
+        from .engine import scripts
+        from .views import EDITOR_JS
+        static = Path(__file__).resolve().parent / "static"
+        base = static / "studio" / "js"
+        for path in scripts():
+            self.assertTrue((static / path).exists(), path)
         for n in EDITOR_JS:
             self.assertTrue((base / "editor" / f"{n}.js").exists(), n)
 
@@ -453,3 +455,22 @@ class EnvSetupTests(TestCase):
             (root / ".env").write_text(' STUDIO_DB = "postgres"\r\n')
             self.assertEqual(self._run(root, "--db"), "postgres")
             self.assertEqual(self._run(root, "--db", STUDIO_DB="sqlite"), "sqlite")
+
+
+class EngineManifestTests(TestCase):
+    def test_manifest_matches_the_engine_folder(self):
+        from django.conf import settings
+        from .engine import _M, scripts
+        folder = settings.BASE_DIR / "studio" / "static" / "studio" / "js" / "engine"
+        self.assertEqual(sorted(_M["files"]), sorted(p.stem for p in folder.glob("*.js")))
+        self.assertEqual(len(_M["files"]), len(set(_M["files"])))
+        for names in _M["skip"].values():
+            self.assertLessEqual(set(names), set(_M["files"]))
+        self.assertEqual(len(scripts()), len(_M["files"]))
+
+    def test_home_loads_its_scripts_in_manifest_order(self):
+        import re
+        from .engine import scripts
+        html = self.client.get("/").content.decode()
+        found = re.findall(r"studio/js/engine/\w+\.js", html)
+        self.assertEqual(found, scripts("home"))

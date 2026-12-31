@@ -14,6 +14,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from .engine import scripts as engine_scripts
 from .logsafe import tail
 from .models import Asset, Project, ProjectVersion
 from .services import ai as aisvc
@@ -72,16 +73,15 @@ def row(p, full=False):
 
 # ------------------------------------------------------------------ pages
 def home(request):
-    return render(request, "studio/home.html")
+    return render(request, "studio/home.html", {"engine_js": engine_scripts("home")})
 
 
-ENGINE_JS = ["core", "themes", "video", "live", "scenes_base", "scenes_media", "scenes_data", "scenes_misc", "scenes_social", "graph", "scenes_it", "scenes_it2", "scenes_demo", "winui", "winscreens", "scenes_win", "win_library", "scenes_clip", "it_library", "scenes_promo", "scenes_promo2", "promo_library", "elec_symbols", "elec_parts", "scenes_elec", "scenes_circuit", "scenes_elec2", "scenes_elec3", "scenes_elec4", "elec_library", "elec_library2", "elec_library3", "elec_library4", "elec_library5", "elec_library6", "elec_library7", "timeline", "audio", "outline", "templates", "export"]
 EDITOR_JS = ["store", "stage", "form", "inspector", "scenelist", "timeline_ui", "canvasedit", "dialogs", "present", "narrate", "boot"]
 
 
 def editor(request, pk):
     p = get_object_or_404(Project, pk=pk)
-    js = [f"studio/js/engine/{n}.js" for n in ENGINE_JS] + [f"studio/js/editor/{n}.js" for n in EDITOR_JS]
+    js = engine_scripts() + [f"studio/js/editor/{n}.js" for n in EDITOR_JS]
     return render(request, "studio/editor.html", {"p": p, "js": js})
 
 

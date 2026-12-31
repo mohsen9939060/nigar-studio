@@ -54,45 +54,7 @@
 {% block scripts %}
 {% load static %}
 <script>window.NS_URLS={mediabunny:"{% static 'studio/vendor/mediabunny/mediabunny.min.js' %}"};</script>
-<script src="{% static 'studio/js/engine/core.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/themes.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/video.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/live.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_base.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_media.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_data.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_misc.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_social.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/graph.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_it.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_it2.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_demo.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/winui.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/winscreens.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_win.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/win_library.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_clip.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_promo.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_promo2.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/promo_library.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_symbols.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_parts.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_elec.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_circuit.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_elec2.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_elec3.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/scenes_elec4.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library2.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library3.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library4.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library5.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library6.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/elec_library7.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/timeline.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/outline.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/templates.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/engine/export.js' %}?v={{ V }}"></script>
-<script src="{% static 'studio/js/newproject.js' %}?v={{ V }}"></script>
+{% for f in engine_js %}<script src="{% static f %}?v={{ V }}"></script>
+{% endfor %}<script src="{% static 'studio/js/newproject.js' %}?v={{ V }}"></script>
 <script src="{% static 'studio/js/home.js' %}?v={{ V }}"></script>
 {% endblock %}
