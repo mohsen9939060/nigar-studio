@@ -1,7 +1,6 @@
 /* ===========================================================================
    Nigar Studio — IT library: ready-made lesson scenes for IT, Internet and programming teachers.
    Add your own: push an object onto NS.IT_LIBRARY (see the bottom of this file for the shape).
-   کتابخانه‌ی آی‌تی: صحنه‌های آماده برای آموزش آی‌تی، اینترنت و برنامه‌نویسی
    =========================================================================== */
 (function () {
   "use strict";

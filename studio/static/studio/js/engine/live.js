@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — live background ("my own video behind the lesson")
-   پس‌زمینه‌ی زنده: ویدیوی خودِ شما پشت همه‌ی صحنه‌ها، که پس‌زمینه‌ی خودشان شفاف می‌شود
-   پاشخانی زیندوو: ڤیدیۆی خۆت لە پشت هەموو دیمەنەکان، کە پاشخانی خۆیان شەفاف دەبێت
 
    Three layouts (P.live.mode, and per scene: scene.lv = full | corner | split | off):
      full    the video is drawn under everything, scenes are transparent (glass palette)

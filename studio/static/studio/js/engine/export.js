@@ -1,7 +1,6 @@
 /* ===========================================================================
    Nigar Studio — export: MP4 / WebM (WebCodecs + mediabunny), real-time fallback, PNG, PDF, ZIP of stills,
    standalone HTML slideshow, subtitles (SRT/VTT), script, chapters
-   خروجی‌ها: ویدیو، تصویر، PDF، زیرنویس، متن گفتار، فصل‌ها
    =========================================================================== */
 (function () {
   "use strict";

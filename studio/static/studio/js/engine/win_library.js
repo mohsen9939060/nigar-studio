@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — Windows library: ready-made lessons for teaching Windows 10 and Windows 11.
-   کتابخانه‌ی ویندوز: درس‌های آماده‌ی آموزش ویندوز ۱۰ و ۱۱ (با روایت فارسی، کردی و انگلیسی)
-   کتێبخانەی ویندۆز: وانە ئامادەکان بۆ فێرکردنی ویندۆز ١٠ و ١١
 
    Every entry builds one or more scenes for the chosen language AND Windows version (the same lesson, adapted: paths and screens differ).
    Add your own:  NS.WIN_LIBRARY.push({ id, cat, vers: ["11","10"], ic, n: NS.N(fa,ku,en), d: NS.N(fa,ku,en), make: (lang, ver) => [ { type, data, nar:{fa,ku,en} } ] })

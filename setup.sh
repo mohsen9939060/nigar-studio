@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 # One-time setup: virtualenv + packages + database.  Safe to run again.
-# راه‌اندازی یک‌باره / دامەزراندنی یەکجار
 set -euo pipefail
 cd "$(dirname "$0")"
 fail() { echo "ERROR: $*" >&2; exit 1; }

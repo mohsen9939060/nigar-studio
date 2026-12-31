@@ -1,6 +1,5 @@
 /* ===========================================================================
    Nigar Studio — IT & programming scenes (6): flowchart · network map · sequence diagram · terminal · file tree · layers
-   صحنه‌های آی‌تی و برنامه‌نویسی: فلوچارت · نقشه‌ی شبکه · دیاگرام توالی · ترمینال · درخت پوشه · لایه‌ها
    Each diagram is written as plain text (a tiny DSL) and laid out / animated automatically.
    =========================================================================== */
 (function () {

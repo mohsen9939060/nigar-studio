@@ -1,8 +1,6 @@
 /* ===========================================================================
    Nigar Studio — engine core
-   هسته‌ی موتور · ناوکی ئینجین · Engine core
    Everything is deterministic: a frame depends only on time, so preview, video, PNG and PDF are identical.
-   همه‌چیز قطعی است: هر فریم فقط به زمان بستگی دارد · هەموو شتێک قەتعییە
    =========================================================================== */
 (function () {
   "use strict";

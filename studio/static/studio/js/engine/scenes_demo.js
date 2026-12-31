@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — interactive demo scene (software tutorials)
-   صحنه‌ی دموی تعاملی: اسکرین‌شات + اشاره‌گر متحرک، کلیک، تایپ، قاب نورافکن، کلیدهای میان‌بر
-   دیمەنی دیمۆی کارلێککەر: وێنەی شاشە + نیشانەدەری جوڵاو، کرتە، نووسین، کلیل
 
    The script is plain text, one step per line:   verb  args  | note shown in the bottom bar
      click 42,18 | Open the File menu        dblclick 30,40        rclick 30,40

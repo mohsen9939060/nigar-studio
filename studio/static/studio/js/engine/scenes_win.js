@@ -1,6 +1,5 @@
 /* ===========================================================================
    Nigar Studio — scenes for teaching Windows 10 / 11
-   صحنه‌های آموزش ویندوز ۱۰ و ۱۱ / دیمەنەکانی فێرکاری ویندۆز ١٠ و ١١
 
      winscreen   a simulated Windows screen driven by a script: cursor, clicks, typing, spotlight, keys, and `screen` changes
      winanatomy  the same screens with numbered labels on their parts ("what is what")

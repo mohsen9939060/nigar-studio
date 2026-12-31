@@ -1,5 +1,4 @@
-/* Nigar Studio — scenes (5): profile, gallery, chat conversation, before/after reveal
-   صحنه‌های جدید: پروفایل فرد، گالری تصاویر، گفت‌وگوی چت، مقایسه‌ی قبل/بعد */
+/* Nigar Studio — scenes (5): profile, gallery, chat conversation, before/after reveal */
 (function () {
   "use strict";
   const NS = window.NS, { clamp, lerp, ease, prog, rgba, mix, N } = NS, kit = NS.kit, F = NS.F, OPT = NS.OPT;

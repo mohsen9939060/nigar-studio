@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — Windows 10 / 11 interface simulator (part 1: building blocks)
-   شبیه‌ساز رابط ویندوز ۱۰ و ۱۱ برای ساخت آموزش بدون اسکرین‌شات
-   لاساییکەرەوەی ڕووکاری ویندۆز ١٠ و ١١ بۆ دروستکردنی فێرکاری بێ وێنەی شاشە
 
    Everything is drawn as vectors in a 1600×900 design space (large type, so it stays readable in a video) and scaled to any rectangle.
    Every important element has a NAME ("start", "search", "nav_display", "run_ok" …). Names resolve to percentages of the screen, so a lesson script

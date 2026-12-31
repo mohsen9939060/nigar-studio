@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — Electronics library: ready-made basic-electronics lessons (components, how they work, circuits, measuring, digital).
-   کتابخانه‌ی الکترونیک: درس‌های آماده‌ی الکترونیک پایه — قطعات، طرز کار، مدارها، اندازه‌گیری و دیجیتال
-   کتێبخانەی ئەلکترۆنیک: وانەی ئامادەی ئەلکترۆنیکی بنەڕەتی
 
    Each entry builds 2–6 scenes (the electronics scenes + the usual title / cards / compare / quiz …) with narration in the chosen language.
    Add your own:  NS.ELEC_LIBRARY.push({ id, cat, ic, n: NS.N(fa,ku,en), d: NS.N(fa,ku,en), make: (lang) => [ { type, data, narr } ] })

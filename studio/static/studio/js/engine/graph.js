@@ -2,7 +2,6 @@
    Nigar Studio — graph engine: text → diagram.
    Mermaid-flavoured DSL, layered (Sugiyama-style) auto-layout, smooth edge routing, drawing helpers.
    Shared by the "flow" (flowchart) and "network" scenes; use NS.graph from your own scene types too.
-   موتور گراف: از متن تا نمودار — چیدمان خودکار، مسیریابی نرم یال‌ها، رسم
    =========================================================================== */
 (function () {
   "use strict";

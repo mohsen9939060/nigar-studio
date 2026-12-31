@@ -1,7 +1,6 @@
 /* ===========================================================================
    Nigar Studio — audio: built-in royalty-free music & sound effects (generated, no files),
    narration clips, ducking, live playback, offline mixdown for export, microphone recording
-   صدا: موسیقی و جلوه‌های صوتی داخلی (تولید زنده) · ضبط صدا · میکس برای خروجی
    =========================================================================== */
 (function () {
   "use strict";

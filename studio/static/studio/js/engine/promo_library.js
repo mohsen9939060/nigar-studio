@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — Promo library: ready-made ads and product videos for apps and software (Android, Windows, Linux, macOS, web).
-   کتابخانه‌ی تبلیغات: تیزر و فیلم معرفی آماده برای برنامه و نرم‌افزار (اندروید، ویندوز، لینوکس، مک، وب)
-   کتێبخانەی ڕیکلام: تیزەر و ڤیدیۆی ناساندنی ئامادە بۆ بەرنامە و نەرمەکاڵا
 
    Every entry builds one or more scenes for the chosen language AND target platform, filled with the app name / tagline / address
    that the person typed at the top of the dialog (NS.libApp). Texts are neutral placeholders (“Sample user”) to be replaced with real ones.

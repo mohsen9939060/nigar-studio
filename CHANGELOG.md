@@ -174,3 +174,6 @@
 
 ## 1.17.0
 - Comments and docstrings in `config/` and `studio/` Python files are English only. No code change.
+
+## 1.18.0
+- Remaining code comments (engine file headers, `setup.sh`, `.env.example`) are English only. No code change.

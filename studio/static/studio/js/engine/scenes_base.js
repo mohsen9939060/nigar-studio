@@ -1,7 +1,6 @@
 /* ===========================================================================
    Nigar Studio — scene registry, shared kit, text scenes
-   صحنه‌ها (۱): عنوان، بخش، نکات، متن، نقل‌قول، واژه
-   هەر دیمەنێک: {icon, n, def, fields, dur(data), render(ctx, T, S), cues?, label?}
+   Each scene: {icon, n, def, fields, dur(data), render(ctx, T, S), cues?, label?}
    S = { E, k, d, lang, rtl, es (entrance style), dur, sc, item, cache }
    =========================================================================== */
 (function () {

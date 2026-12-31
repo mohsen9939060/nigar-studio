@@ -1,7 +1,5 @@
 /* ===========================================================================
    Nigar Studio — video clips (the engine behind the "clip" scene)
-   موتور ویدیو: بارگذاری، نگاشت زمان، پیش‌نمایش، و آماده‌سازی فریم برای خروجی
-   موتۆری ڤیدیۆ: بارکردن، گۆڕینی کات، پێشبینین، ئامادەکردنی فریم بۆ دەرچوون
 
    renderFrame() is synchronous but a <video> only reaches a frame asynchronously, so there are three modes:
      "scrub"  (default) the preview is paused: seek the element, redraw when it says "seeked"
