@@ -5,3 +5,9 @@ db.sqlite3
 media/
 staticfiles/
 .env
+
+# never publish local data or secret variants
+.env.*
+!.env.example
+*.sqlite3
+*.nigar

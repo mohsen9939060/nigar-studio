@@ -138,3 +138,8 @@
 - Malformed or crafted `.nigar` files are rejected with HTTP 400 instead of crashing with HTTP 500.
 - `tools/test/out/.gitkeep` added so the export test runs on a fresh clone; README test command corrected.
 - Two regression tests (26 in total).
+
+## 1.11.0 — continuous integration
+- GitHub Actions workflow `tests`: Django checks and tests, plus every JavaScript test; logs uploaded as an artifact.
+- `tools/test/ci.sh` runs all JavaScript tests and prints a result table.
+- Repository is now public: stricter `.gitignore`, pre-publication checks in the manual, rule updated.
