@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.12.1: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.13.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -26,7 +26,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 2  Fixed bugs B1-B4 with tests (v1.10.1)
 ✅ 3  GitHub Actions (v1.11.0): green run confirmed by the owner
 ✅ 4a Full backup/restore: service, API, tests (v1.12.0)
-⏳ 4b Full backup/restore: UI on the home page
+✅ 4b Full backup/restore: UI on the home page (v1.13.0)
 ⏳ 5  Error log + copyable diagnostics page
 ⏳ 6  setup/run scripts hardening (Windows secret key, postgres)
 ⏳ 7  Single engine manifest (order is duplicated in views.py, home.html, tools/test/harness.js)
@@ -34,8 +34,9 @@ CHANGELOG and tests show they shipped (stale plan files).
 ⏳ 9  Accessibility, then design tokens + 5 UI themes (needs approval)
 
 ## 5. Open bugs / risks
-No open reproduced bugs (B5 fixed in v1.12.1). Risks:
-- R1 DJANGO_DEBUG defaults to 1; login off by default. Never expose as-is to a network.
+No open reproduced bugs. Risks:
+- R1 DJANGO_DEBUG defaults to 1; login off by default, so anyone who reaches the server can download all data
+  through /api/backup/. Never expose as-is to a network.
 - R2 setup.bat copies the placeholder secret key and ignores requirements-postgres.txt.
 - R3 .nigar is per project only; version history and unused assets are not included.
 - R4 Deleting an asset does not check whether projects use it; deleting a project keeps its files.
@@ -43,6 +44,12 @@ No open reproduced bugs (B5 fixed in v1.12.1). Risks:
 - R6 home.html fallback text says "23 scene types" (i18n may override; UNVERIFIED).
 - R7 A bundle import that fails halfway keeps the assets already stored (orphans; deduplicated by hash on retry).
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
+- R9 Large backup/restore behind gunicorn/nginx: timeouts and body-size limits are UNVERIFIED.
+
+## Verification (stage 4b, Ubuntu container, Node 22, Python 3.12)
+Passed: every entry of ci.sh (run one by one, 25/25 incl. backup_ui), manage.py test (30),
+makemigrations --check, headless Chromium at 360px and 1280px (no horizontal scroll, 44px buttons).
+UNVERIFIED: a real file download in a desktop browser, large backups, Kurdish wording.
 
 ## Verification (stage 3, Ubuntu container, Node 22)
 Passed: tools/test/ci.sh after a clean npm ci (24/24 entries, ~3.7 min), manage.py test (26), check,
@@ -57,11 +64,12 @@ PROJECT_STATE.md fine to be public? 4. Only local use, or a server later? 5. "5 
 (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-Stage 4b (v1.13.0).
-4b files: templates/studio/home.html, static/studio/js/home.js, js/i18n.js, css/app.css if needed.
-4b tasks: download link to GET /api/backup/; file picker that POSTs field "file" to /api/backup/restore/ with CSRF;
-warn that restoring adds copies; loading, success and error states; fa/ku/en strings; 44px controls.
-Done when: ./tools/test/ci.sh is green and a UI round trip works.
+Stage 5 (v1.14.0): error log + copyable diagnostics page.
+Files: config/settings.py (LOGGING), studio/{views,urls}.py, a new template and js file, js/i18n.js, tests.py.
+Tasks: rotating server log file (git-ignored); collect browser errors in memory; page showing version, Python,
+Django, database engine, browser and recent errors with a "copy report" button. Never include env values,
+secrets or project content.
+Done when: ./tools/test/ci.sh and manage.py test are green and the copied report holds no secrets.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -69,3 +77,4 @@ Done when: ./tools/test/ci.sh is green and a UI round trip works.
 - v1.11.0 (stage 3): GitHub Actions, ci.sh, public-repository hardening.
 - v1.12.0 (stage 4a): full backup/restore API, 29 Django tests.
 - v1.12.1: fixed B5 (asset content-type allow-list), 30 Django tests.
+- v1.13.0 (stage 4b): backup/restore UI on the home page, backup_ui test.

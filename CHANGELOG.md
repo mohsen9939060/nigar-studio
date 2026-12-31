@@ -154,3 +154,7 @@
 ## 1.12.1 — security fix
 - Assets can no longer be stored or served with a content type outside the allow-list (stored XSS through a crafted `.nigar` file).
 - Also covers rows imported by older versions. No database change.
+
+## 1.13.0
+- Home page: full backup download and restore (confirmation, busy/success/error states, fa/ku/en, 44px controls).
+- New UI round-trip test `tools/test/backup_ui.js`, part of `ci.sh`.

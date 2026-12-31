@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "studio" / "static" / "studio" / "fonts"
-VERSION = "1.12.1"
+VERSION = "1.13.0"
 LANGS = ["fa", "ku", "en"]
 
 
@@ -274,7 +274,8 @@ sec("data", T("پشتیبان‌گیری و نسخه‌ها", "پاڵپشت‌گ
     UL([T("ذخیره خودکار است (چند ثانیه پس از هر تغییر) و در پایگاه‌داده‌ی SQLite/PostgreSQL می‌ماند.", "پاشەکەوتکردن خۆکارە (چەند چرکەیەک دوای هەر گۆڕانکارییەک) و لە بنکەدراوەی SQLite/PostgreSQL دەمێنێتەوە.", "Saving is automatic (seconds after each change) into SQLite/PostgreSQL."),
         T("**تاریخچه‌ی نسخه‌ها** (منوی ⋯): هر چند دقیقه یک نسخه‌ی خودکار + نسخه‌های دستی با یادداشت؛ هر نسخه قابل بازیابی است.", "**مێژووی وەشانەکان** (مێنووی ⋯): هەر چەند خولەکێک وەشانێکی خۆکار + وەشانی دەستی بە تێبینی؛ هەر وەشانێک دەگەڕێندرێتەوە.", "**Version history** (⋯ menu): an automatic snapshot every few minutes plus manual named ones; any of them can be restored."),
         T("فایل‌ها (تصویر و صدا) فقط یک‌بار ذخیره می‌شوند (حتی اگر چند بار بارگذاری کنید).", "فایلەکان (وێنە و دەنگ) تەنها یەکجار پاشەکەوت دەکرێن (ئەگەر چەندجارێکیش بارکەیت).", "Files (images, audio) are stored once, even if uploaded several times."),
-        T("بسته‌ی `.nigar` = یک zip شامل پروژه و همه‌ی فایل‌هایش؛ برای انتقال به رایانه‌ی دیگر.", "پاکێجی `.nigar` = zipێک کە پڕۆژە و هەموو فایلەکانی تێدایە؛ بۆ گواستنەوە بۆ کۆمپیوتەرێکی تر.", "A `.nigar` bundle is a zip with the project and all its files, for moving to another machine.")]))
+        T("بسته‌ی `.nigar` = یک zip شامل پروژه و همه‌ی فایل‌هایش؛ برای انتقال به رایانه‌ی دیگر.", "پاکێجی `.nigar` = zipێک کە پڕۆژە و هەموو فایلەکانی تێدایە؛ بۆ گواستنەوە بۆ کۆمپیوتەرێکی تر.", "A `.nigar` bundle is a zip with the project and all its files, for moving to another machine."),
+        T("**پشتیبان کامل** (پایین صفحه‌ی اصلی): همه‌ی پروژه‌ها، نسخه‌ها و فایل‌ها در یک zip. بازیابی فقط کپی اضافه می‌کند و چیزی را پاک نمی‌کند.", "**پاڵپشتی تەواو** (خوارەوەی پەڕەی سەرەکی): هەموو پڕۆژە و وەشان و فایلەکان لە یەک zipدا. گەڕاندنەوە تەنها کۆپی زیاد دەکات و هیچ شتێک ناسڕێتەوە.", "**Full backup** (bottom of the home page): every project, version and file in one zip. Restoring only adds copies; nothing is deleted.")]))
 
 sec("faq", T("پرسش‌های پرتکرار", "پرسیارە زۆرەکان", "Troubleshooting"),
     TABLE([T("مشکل", "کێشە", "Problem"), T("راه‌حل", "چارەسەر", "Solution")], [

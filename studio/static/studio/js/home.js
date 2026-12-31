@@ -25,7 +25,49 @@
   async function rename(p) { const v = await NS.prompt(t("rename"), p.title); if (v !== null) { await NS.api(`/api/projects/${p.id}/`, { method: "PUT", body: { title: v } }); load(); } }
   async function dup(p) { await NS.api(`/api/projects/${p.id}/`, { method: "POST" }); NS.toast(t("duplicated"), "ok"); load(); }
   async function del(p) { if (await NS.confirm(t("delete_confirm", { name: p.title || t("untitled") }), { danger: true, ok: t("delete") })) { await NS.api(`/api/projects/${p.id}/`, { method: "DELETE" }); load(); } }
+  // ---- full backup / restore ----
+  let bkState = null; // {key, kind, vars}; kept so the message can be redrawn after a language change
+  function bkStatus(key, kind = "", vars) { bkState = key ? { key, kind, vars } : null; bkDraw(); }
+  function bkDraw() {
+    const el = NS.$("#bk-status"); el.className = "bk-status small " + ((bkState && bkState.kind) || "");
+    if (!bkState) { el.textContent = ""; return; }
+    const vars = {}; for (const k in bkState.vars || {}) vars[k] = NS.digits(bkState.vars[k], NS.i18n.lang);
+    el.textContent = t(bkState.key, vars);
+  }
+  function bkBusy(on) {
+    NS.$("#bk-restore").disabled = on; NS.$("#bk-download").classList.toggle("off", on);
+    NS.$("#bk-download").setAttribute("aria-disabled", String(on)); NS.$(".backup").setAttribute("aria-busy", String(on));
+  }
+  function bkError(e) {
+    if (e.status === 413 || e.code === "too large") return "err_large";
+    if (e.code === "not a backup") return "bk_bad_file";
+    return NS.err(e) === t("err_network") ? "err_network" : "bk_failed";
+  }
+  const bkConfirm = (name) => new Promise((res) => NS.dialog({ title: t("bk_restore"), width: 460, class: "touch",
+    body: h("div", {}, h("p", { class: "ltr", style: { margin: "0 0 10px", overflowWrap: "anywhere" } }, name), h("p", { style: { margin: 0, lineHeight: 1.8 } }, t("bk_warn"))),
+    onclose: (v) => res(!!v), buttons: [{ label: t("cancel"), value: 0 }, { label: t("bk_go"), kind: "primary", value: 1 }] }));
+  async function restore(e) {
+    const input = e.target, file = input.files[0]; if (!file) return;
+    input.value = ""; // allows choosing the same file again
+    if (!(await bkConfirm(file.name))) return;
+    const fd = new FormData(); fd.append("file", file);
+    bkBusy(true); bkStatus("bk_restoring");
+    try {
+      const r = await NS.api("/api/backup/restore/", { form: fd });
+      bkStatus("bk_done", "ok", { projects: r.projects, assets: r.assets }); await load();
+    } catch (er) { bkStatus(bkError(er), "err"); }
+    bkBusy(false);
+  }
+  function initBackup() {
+    NS.$("#bk-restore").onclick = () => NS.$("#bk-file").click();
+    NS.$("#bk-file").onchange = restore;
+    // A plain link streams to disk; fetching it as a blob would hold the whole backup in memory.
+    NS.$("#bk-download").onclick = (e) => { if (e.currentTarget.classList.contains("off")) return e.preventDefault(); bkStatus("bk_preparing"); };
+    NS.i18n.onChange(bkDraw);
+  }
+
   NS.boot(() => {
+    initBackup();
     NS.$("#switchers").append(...NS.switchers());
     NS.$("#btn-new").onclick = () => NS.newProject(); NS.$("#btn-text").onclick = () => NS.newProject({ tab: "text" }); NS.$("#btn-ai").onclick = () => NS.newProject({ tab: "ai" });
     NS.$("#q").oninput = draw; NS.$("#sort").onchange = draw;

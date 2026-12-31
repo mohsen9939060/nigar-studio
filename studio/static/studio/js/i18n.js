@@ -4,6 +4,18 @@
   "use strict";
   const D = (window.NS = window.NS || {}).DICT = {};
   const A = (k, fa, ku, en) => (D[k] = { fa, ku, en });
+  // ---- full backup / restore
+  A("bk_title", "پشتیبان‌گیری و بازیابی", "پاڵپشتگرتن و گەڕاندنەوە", "Backup and restore");
+  A("bk_desc", "یک فایل، شامل همه‌ی پروژه‌ها، تاریخچه‌ی نسخه‌ها و همه‌ی فایل‌های بارگذاری‌شده. آن را جای امنی نگه دارید.", "یەک فایل کە هەموو پڕۆژەکان، مێژووی وەشانەکان و هەموو فایلە بارکراوەکان لەخۆ دەگرێت. لە شوێنێکی پارێزراو هەڵیبگرە.", "One file with all projects, their version history and all uploaded files. Keep it somewhere safe.");
+  A("bk_download", "دانلود پشتیبان کامل", "داگرتنی پاڵپشتی تەواو", "Download full backup");
+  A("bk_restore", "بازیابی از فایل", "گەڕاندنەوە لە فایلەوە", "Restore from file");
+  A("bk_go", "بازیابی شود", "بیگەڕێنەرەوە", "Restore");
+  A("bk_warn", "بازیابی، پروژه‌ها را به‌صورت کپی اضافه می‌کند و چیزی را پاک یا جایگزین نمی‌کند. اگر همان فایل را دوباره بازیابی کنید، پروژه‌ها تکراری می‌شوند.", "گەڕاندنەوە پڕۆژەکان وەک کۆپی زیاد دەکات و هیچ شتێک ناسڕێتەوە یان جێگەی ناگرێتەوە. ئەگەر هەمان فایل دووبارە بگەڕێنیتەوە، پڕۆژەکان دووبارە دەبنەوە.", "Restoring adds the projects as copies. Nothing is deleted or replaced. Restoring the same file again duplicates the projects.");
+  A("bk_preparing", "سرور در حال آماده‌سازی فایل است؛ دانلود در مرورگر شروع می‌شود.", "سێرڤەر خەریکی ئامادەکردنی فایلەکەیە؛ داگرتن لە وێبگەڕەکەدا دەست پێدەکات.", "The server is preparing the file; your browser will start the download.");
+  A("bk_restoring", "در حال بازیابی… این صفحه را نبندید.", "خەریکی گەڕاندنەوەیە… ئەم پەڕەیە دامەخە.", "Restoring… keep this page open.");
+  A("bk_done", "بازیابی شد. پروژه‌ها: {projects}، فایل‌های تازه: {assets}", "گەڕێندرایەوە. پڕۆژەکان: {projects}، فایلە نوێیەکان: {assets}", "Restored. Projects: {projects}, new files: {assets}");
+  A("bk_bad_file", "این فایل، پشتیبان معتبر استودیو نگار نیست. چیزی تغییر نکرد.", "ئەم فایلە پاڵپشتییەکی دروستی ستودیۆی نیگار نییە. هیچ شتێک نەگۆڕا.", "This is not a valid Nigar Studio backup. Nothing was changed.");
+  A("bk_failed", "بازیابی ناموفق بود. صفحه را تازه کنید و دوباره امتحان کنید.", "گەڕاندنەوە سەرکەوتوو نەبوو. پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدە.", "Restore failed. Reload the page and try again.");
   // ---- general
   A("app_name", "استودیو نگار", "ستودیۆی نیگار", "Nigar Studio"); A("guide", "راهنما", "ڕێنمایی", "Guide"); A("login", "ورود", "چوونەژوورەوە", "Login"); A("logout", "خروج", "چوونەدەرەوە", "Logout");
   A("language", "زبان", "زمان", "Language"); A("theme", "تم", "ڕووکار", "Theme"); A("ok", "تأیید", "باشە", "OK"); A("cancel", "انصراف", "هەڵوەشاندنەوە", "Cancel"); A("close", "بستن", "داخستن", "Close"); A("confirm", "تأیید لازم است", "پشتڕاستکردنەوە", "Please confirm");
