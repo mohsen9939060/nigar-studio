@@ -378,3 +378,33 @@ class Pages(TestCase):
             self.assertTrue((base / "engine" / f"{n}.js").exists(), n)
         for n in EDITOR_JS:
             self.assertTrue((base / "editor" / f"{n}.js").exists(), n)
+
+
+class DiagnosticsTests(TestCase):
+    def _record(self):
+        import logging
+        import sys
+        try:
+            raise ValueError("secret-project-text")
+        except ValueError:
+            return logging.LogRecord("django.request", logging.ERROR, __file__, 1, "boom %s", ("secret-arg",), sys.exc_info())
+
+    def test_log_line_has_type_and_location_but_no_message(self):
+        from .logsafe import SafeFormatter
+        record = self._record()
+        record.status_code = 500
+        line = SafeFormatter().format(record)
+        self.assertIn("ValueError @ studio/tests.py:", line)
+        self.assertIn("status=500", line)
+        self.assertNotIn("secret", line)
+        self.assertNotIn("\n", line)
+
+    def test_tail_of_missing_file_is_empty(self):
+        from .logsafe import tail
+        self.assertEqual(tail("/nonexistent/studio.log"), [])
+
+    def test_page_shows_version_and_no_secrets(self):
+        from django.conf import settings
+        r = self.client.get("/diagnostics/")
+        self.assertContains(r, settings.STUDIO_VERSION)
+        self.assertNotContains(r, settings.SECRET_KEY)

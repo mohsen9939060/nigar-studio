@@ -90,12 +90,14 @@
 
   // ---- API ----------------------------------------------------------------------------------------------------------------------------------
   const csrf = () => decodeURIComponent(getCookie("csrftoken") || "") || (document.querySelector("[name=csrfmiddlewaretoken]") || {}).value || "";
+  const logApi = (method, url, result) => NS.errorlog && NS.errorlog.add("api", `${method} ${String(url).split("?")[0]} ${result}`);
   const api = (NS.api = async (url, o = {}) => {
     const init = { method: o.method || (o.body !== undefined || o.form ? "POST" : "GET"), headers: { "X-CSRFToken": csrf() }, credentials: "same-origin", keepalive: !!o.keepalive };
     if (o.form) init.body = o.form; else if (o.body !== undefined) { init.headers["Content-Type"] = "application/json"; init.body = JSON.stringify(o.body); }
-    let r; try { r = await fetch(url, init); } catch (e) { throw Object.assign(new Error("network"), { code: "network" }); }
+    let r; try { r = await fetch(url, init); } catch (e) { logApi(init.method, url, "network"); throw Object.assign(new Error("network"), { code: "network" }); }
     if (r.status === 401) { location.href = "/accounts/login/?next=" + encodeURIComponent(location.pathname); throw new Error("auth"); }
     const ct = r.headers.get("content-type") || ""; const data = ct.includes("json") ? await r.json().catch(() => ({})) : o.blob ? await r.blob() : await r.text();
+    if (!r.ok) logApi(init.method, url, r.status);
     if (!r.ok) throw Object.assign(new Error((data && data.error) || "http " + r.status), { status: r.status, data, code: data && data.error });
     return data;
   });

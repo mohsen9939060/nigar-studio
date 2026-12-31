@@ -16,6 +16,15 @@
   A("bk_done", "بازیابی شد. پروژه‌ها: {projects}، فایل‌های تازه: {assets}", "گەڕێندرایەوە. پڕۆژەکان: {projects}، فایلە نوێیەکان: {assets}", "Restored. Projects: {projects}, new files: {assets}");
   A("bk_bad_file", "این فایل، پشتیبان معتبر استودیو نگار نیست. چیزی تغییر نکرد.", "ئەم فایلە پاڵپشتییەکی دروستی ستودیۆی نیگار نییە. هیچ شتێک نەگۆڕا.", "This is not a valid Nigar Studio backup. Nothing was changed.");
   A("bk_failed", "بازیابی ناموفق بود. صفحه را تازه کنید و دوباره امتحان کنید.", "گەڕاندنەوە سەرکەوتوو نەبوو. پەڕەکە نوێ بکەرەوە و دووبارە هەوڵ بدە.", "Restore failed. Reload the page and try again.");
+  // ---- diagnostics page
+  A("diag_title", "عیب‌یابی", "دۆزینەوەی کێشە", "Diagnostics");
+  A("diag_desc", "این گزارش را کپی کنید و همراه با مراحلی که باعث مشکل شد بفرستید. برنامه متن پروژه‌ها و رمزها را حذف می‌کند، ولی پیش از فرستادن یک نگاه بیندازید.", "ئەم ڕاپۆرتە کۆپی بکە و لەگەڵ ئەو هەنگاوانەی کێشەکەیان دروست کرد بینێرە. بەرنامەکە دەقی پڕۆژەکان و وشە نهێنییەکان لادەبات، بەڵام پێش ناردن چاوێکی پێدا بخشێنە.", "Copy this report and send it with the steps that caused the problem. The app strips project text and secrets, but glance through it before sending.");
+  A("diag_copy", "کپی گزارش", "کۆپیکردنی ڕاپۆرت", "Copy report");
+  A("diag_clear", "پاک کردن خطاهای مرورگر", "سڕینەوەی هەڵەکانی وێبگەڕ", "Clear browser errors");
+  A("diag_back", "برگشت به صفحه‌ی اصلی", "گەڕانەوە بۆ پەڕەی سەرەکی", "Back to home");
+  A("diag_copied", "گزارش کپی شد", "ڕاپۆرتەکە کۆپی کرا", "Report copied");
+  A("diag_copy_failed", "کپی خودکار ممکن نشد؛ متن انتخاب شده است، Ctrl+C بزنید", "کۆپی خۆکار نەکرا؛ دەقەکە دیاری کراوە، Ctrl+C دابگرە", "Could not copy; the text is selected, press Ctrl+C");
+  A("diag_cleared", "خطاهای مرورگر پاک شد", "هەڵەکانی وێبگەڕ سڕانەوە", "Browser errors cleared");
   // ---- general
   A("app_name", "استودیو نگار", "ستودیۆی نیگار", "Nigar Studio"); A("guide", "راهنما", "ڕێنمایی", "Guide"); A("login", "ورود", "چوونەژوورەوە", "Login"); A("logout", "خروج", "چوونەدەرەوە", "Logout");
   A("language", "زبان", "زمان", "Language"); A("theme", "تم", "ڕووکار", "Theme"); A("ok", "تأیید", "باشە", "OK"); A("cancel", "انصراف", "هەڵوەشاندنەوە", "Cancel"); A("close", "بستن", "داخستن", "Close"); A("confirm", "تأیید لازم است", "پشتڕاستکردنەوە", "Please confirm");

@@ -158,3 +158,8 @@
 ## 1.13.0
 - Home page: full backup download and restore (confirmation, busy/success/error states, fa/ku/en, 44px controls).
 - New UI round-trip test `tools/test/backup_ui.js`, part of `ci.sh`.
+
+## 1.14.0
+- Diagnostics page (`/diagnostics/`) with a copyable report; browser error capture.
+- Rotating server log in `logs/` that never stores messages or exception texts.
+- Manual: removed two outdated troubleshooting rows (bugs fixed in 1.10.1).

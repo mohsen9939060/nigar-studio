@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "studio" / "static" / "studio" / "fonts"
-VERSION = "1.13.0"
+VERSION = "1.14.0"
 LANGS = ["fa", "ku", "en"]
 
 
@@ -284,6 +284,7 @@ sec("faq", T("پرسش‌های پرتکرار", "پرسیارە زۆرەکان"
         [T("خروجی MP4 صدا ندارد", "دەرچوونی MP4 دەنگی نییە", "MP4 has no sound"), T("در تب صدا موسیقی یا گفتاری انتخاب کنید و در پنجره‌ی خروجی «صدا» روشن باشد.", "لە تابی دەنگ مۆسیقا یان وتنێک هەڵبژێرە و لە پەنجەرەی دەرچوون «دەنگ» کراوە بێت.", "Pick music or narration in the Audio tab and keep “Audio” on in the export dialog.")],
         [T("خروجی کند است", "دەرچوون هێواشە", "Export is slow"), T("از Chrome/Edge استفاده کنید؛ وضوح یا فریم‌ریت را کم کنید؛ شتاب سخت‌افزاری مرورگر را روشن بگذارید.", "Chrome/Edge بەکاربهێنە؛ ڕوونی یان فریم‌ڕەیت کەم بکەرەوە؛ خێراکەری هاردوێری وێبگەڕ بکراوە بهێڵەوە.", "Use Chrome/Edge; lower resolution or fps; keep browser hardware acceleration on.")],
         [T("فونت‌ها عوض شدند", "فۆنتەکان گۆڕدران", "Fonts changed"), T("همه‌ی فونت‌ها همراه برنامه‌اند (آفلاین کار می‌کند). یک‌بار صفحه را تازه کنید.", "هەموو فۆنتەکان لەگەڵ بەرنامەکەن (ئۆفلاین کاردەکات). جارێک پەڕەکە نوێ بکەرەوە.", "All fonts ship with the app (works offline). Reload once.")],
+        [T("گزارش دادن خطا", "ڕاپۆرتکردنی هەڵە", "Reporting an error"), T("پایین صفحه‌ی اصلی «عیب‌یابی» را باز کنید و «کپی گزارش» را بزنید.", "لە خوارەوەی پەڕەی سەرەکی «دۆزینەوەی کێشە» بکەرەوە و «کۆپیکردنی ڕاپۆرت» دابگرە.", "Open “Diagnostics” at the bottom of the home page and press “Copy report”.")],
         [T("خطای 413 یا فایل بزرگ", "هەڵەی 413 یان فایلی گەورە", "413 / file too large"), T("`STUDIO_MAX_UPLOAD_MB` را در `.env` زیاد کنید؛ پشت Nginx مقدار `client_max_body_size` را هم.", "`STUDIO_MAX_UPLOAD_MB` لە `.env` زیاد بکە؛ لە پشت Nginx `client_max_body_size` یش.", "Raise `STUDIO_MAX_UPLOAD_MB` in `.env`; behind Nginx also `client_max_body_size`.")],
     ]))
 

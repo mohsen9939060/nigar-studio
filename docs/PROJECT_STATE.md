@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.13.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.14.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -11,6 +11,9 @@ CHANGELOG and tests show they shipped (stale plan files).
 
 ## 2. Approved decisions
 - Stage 1 = documentation only, no code change. Version stays 1.10.0 (bumping would edit code); next ZIP is 1.10.1.
+- Local use only (owner, v1.14.0): no server deployment planned. Keep the default bind 127.0.0.1.
+- Browser errors are kept in localStorage (last 30), not in memory, so they survive a page change.
+- The server log stores no messages or exception texts, so the report is safe to share.
 - Keep current stack (preview = export via NS.renderFrame is the core design; do not break it).
 
 ## 3. File map
@@ -27,7 +30,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 3  GitHub Actions (v1.11.0): green run confirmed by the owner
 ✅ 4a Full backup/restore: service, API, tests (v1.12.0)
 ✅ 4b Full backup/restore: UI on the home page (v1.13.0)
-⏳ 5  Error log + copyable diagnostics page
+✅ 5  Error log + copyable diagnostics page (v1.14.0)
 ⏳ 6  setup/run scripts hardening (Windows secret key, postgres)
 ⏳ 7  Single engine manifest (order is duplicated in views.py, home.html, tools/test/harness.js)
 ⏳ 8  Translate non-English comments (in small batches)
@@ -44,7 +47,13 @@ No open reproduced bugs. Risks:
 - R6 home.html fallback text says "23 scene types" (i18n may override; UNVERIFIED).
 - R7 A bundle import that fails halfway keeps the assets already stored (orphans; deduplicated by hash on retry).
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
-- R9 Large backup/restore behind gunicorn/nginx: timeouts and body-size limits are UNVERIFIED.
+- R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
+- R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+
+## Verification (stage 5, Ubuntu container, Node 22, Python 3.12)
+Passed: every entry of ci.sh (run one by one, 26/26 incl. diag_ui), manage.py test (33),
+makemigrations --check, headless Chromium at 360px.
+UNVERIFIED: log rotation on Windows, real clipboard in desktop browsers, Kurdish wording.
 
 ## Verification (stage 4b, Ubuntu container, Node 22, Python 3.12)
 Passed: every entry of ci.sh (run one by one, 25/25 incl. backup_ui), manage.py test (30),
@@ -59,17 +68,17 @@ Python 3.14 / Ubuntu 26, PostgreSQL, gunicorn production run, real AI and TTS, m
 visual *_shots.js checks, Kurdish wording, AI model name default.
 
 ## 6. Open questions
-1. 2. Add a LICENSE (MIT / GPL-3.0 / none)? 3. Are docs/RULES.md and
-PROJECT_STATE.md fine to be public? 4. Only local use, or a server later? 5. "5 themes" for the UI only
-(keeping 18 video themes)?
+1. Add a LICENSE (MIT / GPL-3.0 / none)?
+2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
+3. "5 themes" for the UI only (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-Stage 5 (v1.14.0): error log + copyable diagnostics page.
-Files: config/settings.py (LOGGING), studio/{views,urls}.py, a new template and js file, js/i18n.js, tests.py.
-Tasks: rotating server log file (git-ignored); collect browser errors in memory; page showing version, Python,
-Django, database engine, browser and recent errors with a "copy report" button. Never include env values,
-secrets or project content.
-Done when: ./tools/test/ci.sh and manage.py test are green and the copied report holds no secrets.
+Stage 6 (v1.15.0): harden setup/run scripts.
+Files: setup.sh, setup.bat, run.sh, run.bat, .env.example, docs/Manual.html.
+Tasks: setup.bat generates a random secret key instead of copying the placeholder; honour
+requirements-postgres.txt when STUDIO_DB=postgres; clear messages for missing Python or venv;
+re-running setup must never overwrite an existing .env or database.
+Done when: setup.sh works twice on a clean copy, ci.sh is green; setup.bat marked UNVERIFIED until the owner runs it.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -78,3 +87,4 @@ Done when: ./tools/test/ci.sh and manage.py test are green and the copied report
 - v1.12.0 (stage 4a): full backup/restore API, 29 Django tests.
 - v1.12.1: fixed B5 (asset content-type allow-list), 30 Django tests.
 - v1.13.0 (stage 4b): backup/restore UI on the home page, backup_ui test.
+- v1.14.0 (stage 5): error log, diagnostics page, 33 Django tests.

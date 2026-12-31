@@ -3,10 +3,12 @@ Nigar Studio — settings. Everything is configurable via .env or environment va
 تنظیمات استودیو نگار — همه‌چیز از طریق فایل .env یا متغیرهای محیطی قابل تغییر است.
 """
 import os
+import sys
+import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-STUDIO_VERSION = "1.13.0"
+STUDIO_VERSION = "1.14.0"
 
 
 def _load_dotenv(path):
@@ -140,6 +142,24 @@ OLLAMA_MODEL = os.environ.get("OLLAMA_MODEL", "llama3.1")
 AI_TIMEOUT = env_int("STUDIO_AI_TIMEOUT", 90)
 
 # ---------------------------------------------------------------- production hardening
+# Warnings and errors go to a small rotating file, written without messages (see studio/logsafe.py).
+# Tests log to a temporary folder so they do not pollute the report on the diagnostics page.
+LOG_DIR = Path(tempfile.mkdtemp()) if sys.argv[1:2] == ["test"] else Path(os.environ.get("STUDIO_LOG_DIR") or BASE_DIR / "logs")
+LOG_FILE = LOG_DIR / "studio.log"
+try:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    _log_handler = {"class": "logging.handlers.RotatingFileHandler", "filename": str(LOG_FILE), "maxBytes": 512 * 1024,
+                    "backupCount": 2, "encoding": "utf-8", "delay": True, "level": "WARNING", "formatter": "safe"}
+except OSError:
+    _log_handler = {"class": "logging.NullHandler"}  # read-only folder: the app must still start
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {"safe": {"()": "studio.logsafe.SafeFormatter"}},
+    "handlers": {"safe_file": _log_handler},
+    "root": {"handlers": ["safe_file"], "level": "WARNING"},
+}
+
 # DJANGO_DEBUG=0 + STUDIO_HTTPS=1 (behind an HTTPS reverse proxy) turns on secure cookies, HSTS and redirects.
 if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True

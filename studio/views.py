@@ -1,16 +1,20 @@
 import hashlib
 import json
+import platform
 import tempfile
 from datetime import timedelta
 from pathlib import Path
 
+import django
 from django.conf import settings
+from django.db import connection
 from django.db.models import Count, Sum
 from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from .logsafe import tail
 from .models import Asset, Project, ProjectVersion
 from .services import ai as aisvc
 from .services import backup as backupsvc
@@ -79,6 +83,13 @@ def editor(request, pk):
     p = get_object_or_404(Project, pk=pk)
     js = [f"studio/js/engine/{n}.js" for n in ENGINE_JS] + [f"studio/js/editor/{n}.js" for n in EDITOR_JS]
     return render(request, "studio/editor.html", {"p": p, "js": js})
+
+
+def diagnostics(request):
+    # Only fixed, harmless facts: no environment values, no secrets, no project content.
+    info = {"version": settings.STUDIO_VERSION, "python": platform.python_version(), "django": django.get_version(),
+            "os": f"{platform.system()} {platform.release()}", "database": connection.vendor, "log": tail(settings.LOG_FILE)}
+    return render(request, "studio/diagnostics.html", {"info": info})
 
 
 def guide(request):

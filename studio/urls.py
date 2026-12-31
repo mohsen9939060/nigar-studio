@@ -6,6 +6,7 @@ urlpatterns = [
     path("", v.home, name="home"),
     path("p/<int:pk>/", v.editor, name="editor"),
     path("guide/", v.guide, name="guide"),
+    path("diagnostics/", v.diagnostics, name="diagnostics"),
     path("healthz", v.healthz),
     path("asset/<int:pk>/", v.asset_file, name="asset"),
     path("api/projects/", v.api_projects),

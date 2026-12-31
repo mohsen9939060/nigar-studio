@@ -1,0 +1,26 @@
+{% extends "studio/base.html" %}
+{% load static %}
+{% block title %}Nigar Studio{% endblock %}
+{% block body %}
+<header class="top">
+  {% include "studio/_logo.html" %}
+  <span class="sp"></span>
+  <span id="switchers" class="row" style="gap:2px"></span>
+</header>
+<main class="wrapw diag">
+  <div class="sec-h"><h2 data-i18n="diag_title">Diagnostics</h2></div>
+  <p class="muted" data-i18n="diag_desc">Copy this report and send it together with the steps that caused the problem.</p>
+  <div class="row wrap">
+    <button type="button" class="btn btn-primary" id="dg-copy" data-i18n="diag_copy">Copy report</button>
+    <button type="button" class="btn" id="dg-clear" data-i18n="diag_clear">Clear browser errors</button>
+    <a class="btn btn-ghost" href="/" data-i18n="diag_back">Back to home</a>
+  </div>
+  <p class="small muted" id="dg-status" role="status" aria-live="polite"></p>
+  <textarea class="textarea diag-report" id="dg-report" dir="ltr" readonly spellcheck="false" aria-labelledby="dg-label"></textarea>
+  <span class="sr" id="dg-label" data-i18n="diag_title">Diagnostics</span>
+</main>
+{{ info|json_script:"dg-info" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'studio/js/diagnostics.js' %}?v={{ V }}"></script>
+{% endblock %}
