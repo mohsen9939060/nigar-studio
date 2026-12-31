@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.12.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.12.1: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -24,7 +24,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ## 4. Stages
 ✅ 1  Analysis + docs
 ✅ 2  Fixed bugs B1-B4 with tests (v1.10.1)
-🔄 3  GitHub Actions (v1.11.0): written, passes locally; waiting for a green run on GitHub
+✅ 3  GitHub Actions (v1.11.0): green run confirmed by the owner
 ✅ 4a Full backup/restore: service, API, tests (v1.12.0)
 ⏳ 4b Full backup/restore: UI on the home page
 ⏳ 5  Error log + copyable diagnostics page
@@ -34,11 +34,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ⏳ 9  Accessibility, then design tokens + 5 UI themes (needs approval)
 
 ## 5. Open bugs / risks
-Reproduced:
-- B5 (security) .nigar import keeps any MIME; an asset declared text/html is served as text/html (stored XSS).
-  Probe: import such a bundle, GET /asset/<id>/. Fix: apply the views.MIMES allowlist, as backup.restore does.
-  Until fixed, import only trusted .nigar files.
-Risks:
+No open reproduced bugs (B5 fixed in v1.12.1). Risks:
 - R1 DJANGO_DEBUG defaults to 1; login off by default. Never expose as-is to a network.
 - R2 setup.bat copies the placeholder secret key and ignores requirements-postgres.txt.
 - R3 .nigar is per project only; version history and unused assets are not included.
@@ -56,20 +52,20 @@ Python 3.14 / Ubuntu 26, PostgreSQL, gunicorn production run, real AI and TTS, m
 visual *_shots.js checks, Kurdish wording, AI model name default.
 
 ## 6. Open questions
-1. Is the first Actions run green? 2. Add a LICENSE (MIT / GPL-3.0 / none)? 3. Are docs/RULES.md and
+1. 2. Add a LICENSE (MIT / GPL-3.0 / none)? 3. Are docs/RULES.md and
 PROJECT_STATE.md fine to be public? 4. Only local use, or a server later? 5. "5 themes" for the UI only
 (keeping 18 video themes)?
 
 ## 7. NEXT STEP (needs "ok")
-First: fix B5 (bundle.py, views.py, tests.py; v1.12.1). Then stage 4b (v1.13.0).
+Stage 4b (v1.13.0).
 4b files: templates/studio/home.html, static/studio/js/home.js, js/i18n.js, css/app.css if needed.
 4b tasks: download link to GET /api/backup/; file picker that POSTs field "file" to /api/backup/restore/ with CSRF;
 warn that restoring adds copies; loading, success and error states; fa/ku/en strings; 44px controls.
 Done when: ./tools/test/ci.sh is green and a UI round trip works.
-Unconfirmed: owner never reported a green GitHub Actions run (stage 3 stays 🔄).
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
 - v1.10.1 (stage 2): pruning of auto versions, safe .nigar import, export test on fresh clone, 26 tests.
 - v1.11.0 (stage 3): GitHub Actions, ci.sh, public-repository hardening.
 - v1.12.0 (stage 4a): full backup/restore API, 29 Django tests.
+- v1.12.1: fixed B5 (asset content-type allow-list), 30 Django tests.

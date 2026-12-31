@@ -149,3 +149,8 @@
 - `GET /api/backup/`: every project, version and asset in one zip.
 - `POST /api/backup/restore/` (field `file`): only adds data, all or nothing, rebuilds lost asset files.
 - 3 new tests. No UI yet (stage 4b). No database or dependency change.
+
+
+## 1.12.1 — security fix
+- Assets can no longer be stored or served with a content type outside the allow-list (stored XSS through a crafted `.nigar` file).
+- Also covers rows imported by older versions. No database change.

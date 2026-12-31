@@ -16,6 +16,18 @@ from ..models import Asset
 
 MAGIC = "nigar-studio-bundle"
 MAX_JSON_BYTES = 24 * 1024 * 1024
+# The only content types an asset may be stored or served as (never text/html and friends).
+MIMES = {
+    "image": ("image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml", "image/avif"),
+    "audio": ("audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/ogg", "audio/webm", "audio/mp4",
+              "audio/aac", "audio/x-m4a", "audio/m4a", "audio/flac", "video/webm", "video/mp4", "application/ogg"),
+    "video": ("video/mp4", "video/webm", "video/quicktime", "video/ogg", "video/x-m4v"),
+    "font": ("font/woff2", "font/woff", "font/ttf", "font/otf", "application/font-woff", "application/octet-stream"),
+}
+
+
+def safe_mime(kind, mime):
+    return mime if mime in MIMES.get(kind, ()) else "application/octet-stream"
 
 
 def asset_ids(node, acc=None):
@@ -108,7 +120,7 @@ def store(raw, name, kind, mime, width=0, height=0, duration=0, source="upload")
     hit = Asset.objects.filter(sha256=sha, kind=kind).first()
     if hit:
         return hit
-    a = Asset(name=name, kind=kind, mime=mime, size=len(raw), sha256=sha, source=source if source in ("upload", "mic", "tts") else "upload",
+    a = Asset(name=name, kind=kind, mime=safe_mime(kind, mime), size=len(raw), sha256=sha, source=source if source in ("upload", "mic", "tts") else "upload",
               width=max(0, int(width or 0)), height=max(0, int(height or 0)), duration=float(duration or 0))
     a.file.save(name or "file", ContentFile(raw), save=False)
     a.save()

@@ -157,6 +157,18 @@ class BundleTests(TestCase):
         pid = js(self.client.post("/api/projects/", json.dumps({"data": {"scenes": [], "live": {"on": True, "asset": 3, "delay": 1.5}}}), "application/json"))["id"]
         self.assertEqual(js(self.client.get(f"/api/projects/{pid}/"))["data"]["live"], {"on": True, "asset": 3, "delay": 1.5})
 
+    def test_import_cannot_plant_an_html_asset(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("assets/1.html", "<script>1</script>")
+            z.writestr("project.json", json.dumps({"magic": bundle.MAGIC, "data": {"scenes": []},
+                                                   "assets": [{"id": 1, "ext": "html", "mime": "text/html"}]}))
+        self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("a.nigar", buf.getvalue())})
+        a = Asset.objects.get()
+        self.assertEqual(a.mime, "application/octet-stream")
+        Asset.objects.filter(pk=a.pk).update(mime="text/html")  # a row imported by an older version
+        self.assertEqual(self.client.get(f"/asset/{a.pk}/")["Content-Type"], "application/octet-stream")
+
     def test_import_garbage(self):
         r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("x.nigar", b"garbage")})
         self.assertEqual(r.status_code, 400)

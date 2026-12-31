@@ -19,13 +19,7 @@ from .services import tts as ttssvc
 
 MAX_PROJECT_BYTES = settings.STUDIO_MAX_PROJECT_MB * 1024 * 1024
 MAX_ASSET_BYTES = settings.STUDIO_MAX_UPLOAD_MB * 1024 * 1024
-MIMES = {
-    "image": ("image/png", "image/jpeg", "image/webp", "image/gif", "image/svg+xml", "image/avif"),
-    "audio": ("audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/ogg", "audio/webm", "audio/mp4",
-              "audio/aac", "audio/x-m4a", "audio/m4a", "audio/flac", "video/webm", "video/mp4", "application/ogg"),
-    "video": ("video/mp4", "video/webm", "video/quicktime", "video/ogg", "video/x-m4v"),
-    "font": ("font/woff2", "font/woff", "font/ttf", "font/otf", "application/font-woff", "application/octet-stream"),
-}
+MIMES = bundlesvc.MIMES
 AUTO_VERSION_EVERY = timedelta(minutes=8)
 KEEP_AUTO_VERSIONS = 40
 
@@ -309,7 +303,7 @@ def api_assets(request):
 def asset_file(request, pk):
     a = get_object_or_404(Asset, pk=pk)
     try:
-        resp = FileResponse(a.file.open("rb"), content_type=a.mime)
+        resp = FileResponse(a.file.open("rb"), content_type=bundlesvc.safe_mime(a.kind, a.mime))
     except (FileNotFoundError, ValueError):
         raise Http404()
     resp["Cache-Control"] = "private, max-age=86400"
