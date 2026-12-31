@@ -1,0 +1,307 @@
+import io
+import json
+import shutil
+import tempfile
+import zipfile
+from datetime import timedelta
+from unittest import mock
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import TestCase, override_settings
+
+from .models import Asset, Project, ProjectVersion
+from .services import ai, bundle
+
+PNG = (b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+       b"\x00\x00\x00\rIDATx\x9cc\xf8\xff\xff?\x00\x05\xfe\x02\xfe\xa7\x9a\xa0\xa0\x00\x00\x00\x00IEND\xaeB`\x82")
+
+
+_MEDIA = tempfile.mkdtemp(prefix="nigar-test-media-")
+
+
+def tearDownModule():
+    shutil.rmtree(_MEDIA, ignore_errors=True)
+
+
+def js(r):
+    return json.loads(r.content.decode("utf-8"))
+
+
+@override_settings(MEDIA_ROOT=_MEDIA)
+class ProjectAPI(TestCase):
+    def test_crud_and_duplicate(self):
+        r = self.client.post("/api/projects/", json.dumps({"title": "درس ۱", "data": {"scenes": [{"id": "a", "type": "title"}], "lang": "ku"}}), "application/json")
+        self.assertEqual(r.status_code, 200)
+        pid = js(r)["id"]
+        self.assertEqual(js(r)["scenes"], 1)
+        self.assertEqual(js(self.client.get(f"/api/projects/{pid}/"))["data"]["lang"], "ku")
+        r = self.client.put(f"/api/projects/{pid}/", json.dumps({"title": "x", "data": {"scenes": []}, "duration": 12.5}), "application/json")
+        self.assertTrue(js(r)["ok"])
+        p = Project.objects.get(pk=pid)
+        self.assertEqual((p.title, p.scenes_count, p.duration), ("x", 0, 12.5))
+        d = js(self.client.post(f"/api/projects/{pid}/"))
+        self.assertNotEqual(d["id"], pid)
+        self.assertEqual(Project.objects.count(), 2)
+        self.assertTrue(js(self.client.delete(f"/api/projects/{pid}/"))["ok"])
+
+    def test_rejects_bad_data(self):
+        r = self.client.post("/api/projects/", "not json", "application/json")
+        self.assertEqual(r.status_code, 400)
+        r = self.client.post("/api/projects/", json.dumps({"data": {"scenes": "nope"}}), "application/json")
+        self.assertEqual(r.status_code, 400)
+
+    def test_version_history(self):
+        p = Project.objects.create(title="t", data=json.dumps({"scenes": [{"id": "1"}]}))
+        self.client.put(f"/api/projects/{p.pk}/", json.dumps({"data": {"scenes": [{"id": "1"}, {"id": "2"}]}}), "application/json")
+        self.assertEqual(ProjectVersion.objects.filter(project=p).count(), 1)   # previous state saved
+        self.client.post(f"/api/projects/{p.pk}/versions/", json.dumps({"note": "milestone"}), "application/json")
+        vs = js(self.client.get(f"/api/projects/{p.pk}/versions/"))["versions"]
+        self.assertEqual(len(vs), 2)
+        old = [v for v in vs if v["auto"]][0]
+        r = self.client.post(f"/api/projects/{p.pk}/versions/{old['id']}/restore/")
+        self.assertEqual(len(js(r)["data"]["scenes"]), 1)
+
+
+@override_settings(MEDIA_ROOT=_MEDIA)
+class AssetAPI(TestCase):
+    def up(self, name="a.png", data=PNG, mime="image/png", kind="image", **extra):
+        return self.client.post("/api/assets/", {"file": SimpleUploadedFile(name, data, content_type=mime), "kind": kind, **extra})
+
+    def test_upload_dedupe_serve_delete(self):
+        r = self.up(w="1", h="1")
+        self.assertEqual(r.status_code, 200)
+        a = js(r)
+        self.assertEqual(a["w"], 1)
+        r2 = self.up(name="copy.png")
+        self.assertTrue(js(r2)["dedup"])
+        self.assertEqual(Asset.objects.count(), 1)
+        f = self.client.get(a["url"])
+        self.assertEqual(f.status_code, 200)
+        self.assertEqual(b"".join(f.streaming_content), PNG)
+        self.assertEqual(f["Content-Type"], "image/png")
+        self.assertTrue(js(self.client.delete(f"/api/assets/{a['id']}/"))["ok"])
+
+    def test_rejects_wrong_type(self):
+        self.assertEqual(self.up(name="x.exe", data=b"MZ", mime="application/x-msdownload").status_code, 415)
+        self.assertEqual(self.up(kind="nonsense").status_code, 400)
+        self.assertEqual(self.up(kind="video").status_code, 415)      # a PNG is not a video
+
+    MP4 = b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom" + b"\x00" * 64
+
+    def test_video_upload_list_filter_and_serve(self):
+        r = self.up(name="clip.mp4", data=self.MP4, mime="video/mp4", kind="video", dur="4.5", w="1280", h="720")
+        self.assertEqual(r.status_code, 200, r.content)
+        a = js(r)
+        self.assertEqual((a["kind"], a["mime"]), ("video", "video/mp4"))
+        self.assertAlmostEqual(Asset.objects.get(pk=a["id"]).duration, 4.5)
+        self.up()                                                   # one image as well
+        self.assertEqual([x["id"] for x in js(self.client.get("/api/assets/?kind=video"))["assets"]], [a["id"]])
+        self.assertEqual(len(js(self.client.get("/api/assets/"))["assets"]), 2)
+        f = self.client.get(a["url"])
+        self.assertEqual((f.status_code, f["Content-Type"]), (200, "video/mp4"))
+        self.assertEqual(b"".join(f.streaming_content), self.MP4)
+        self.assertEqual(self.up(name="c.mov", data=self.MP4, mime="video/quicktime", kind="video").status_code, 200)
+        self.assertEqual(self.up(name="c.exe", data=b"MZ", mime="application/x-msdownload", kind="video").status_code, 415)
+        self.assertEqual(self.up(name="m.mp4", data=self.MP4 + b"x", mime="video/mp4", kind="audio").status_code, 200)   # old behaviour kept: mp4/webm still accepted as audio
+    @override_settings()
+    def test_too_large(self):
+        from . import views
+        with mock.patch.object(views, "MAX_ASSET_BYTES", 10):
+            self.assertEqual(self.up().status_code, 413)
+
+
+@override_settings(MEDIA_ROOT=_MEDIA)
+class BundleTests(TestCase):
+    def test_roundtrip_remaps_assets(self):
+        a = bundle.store(PNG, "pic.png", "image", "image/png", 1, 1)
+        data = {"scenes": [{"id": "s", "type": "image", "data": {"asset": a.pk}}], "audio": {"music": {"asset": None}}}
+        p = Project.objects.create(title="باندل", data=json.dumps(data))
+        r = self.client.get(f"/api/projects/{p.pk}/bundle/")
+        self.assertEqual(r.status_code, 200)
+        z = zipfile.ZipFile(io.BytesIO(r.content))
+        self.assertIn("project.json", z.namelist())
+        self.assertTrue(any(n.startswith("assets/") for n in z.namelist()))
+        Asset.objects.all().delete()
+        r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("p.nigar", r.content)})
+        self.assertEqual(r.status_code, 200, r.content)
+        q = Project.objects.get(pk=js(r)["id"])
+        new_id = q.payload()["scenes"][0]["data"]["asset"]
+        self.assertEqual(Asset.objects.get(pk=new_id).size, len(PNG))
+
+    def test_video_asset_survives_bundle_roundtrip(self):
+        v = bundle.store(b"\x00\x00\x00\x18ftypmp42" + b"\x01" * 40, "c.mp4", "video", "video/mp4", 640, 360, 3.5)
+        data = {"scenes": [{"id": "s", "type": "clip", "data": {"asset": v.pk, "start": 1.0}}]}
+        p = Project.objects.create(title="clip", data=json.dumps(data))
+        blob = self.client.get(f"/api/projects/{p.pk}/bundle/").content
+        Asset.objects.all().delete()
+        r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("p.nigar", blob)})
+        self.assertEqual(r.status_code, 200, r.content)
+        new_id = Project.objects.get(pk=js(r)["id"]).payload()["scenes"][0]["data"]["asset"]
+        a = Asset.objects.get(pk=new_id)
+        self.assertEqual((a.kind, a.mime, a.duration), ("video", "video/mp4", 3.5))
+
+    def test_live_background_video_survives_bundle_roundtrip(self):
+        """P.live.asset sits at project level (not inside a scene): the bundle must still carry and remap it"""
+        v = bundle.store(b"\x00\x00\x00\x18ftypmp42" + b"\x02" * 40, "me.mp4", "video", "video/mp4", 1280, 720, 42.0)
+        data = {"live": {"on": True, "asset": v.pk, "look": "dark", "dim": 0.3}, "scenes": [{"id": "s", "type": "title", "data": {"title": "x"}}]}
+        p = Project.objects.create(title="live", data=json.dumps(data))
+        blob = self.client.get(f"/api/projects/{p.pk}/bundle/").content
+        Asset.objects.all().delete()
+        r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("p.nigar", blob)})
+        self.assertEqual(r.status_code, 200, r.content)
+        live = Project.objects.get(pk=js(r)["id"]).payload()["live"]
+        a = Asset.objects.get(pk=live["asset"])
+        self.assertEqual((a.kind, a.duration, live["look"], live["dim"], live["on"]), ("video", 42.0, "dark", 0.3, True))
+
+    def test_live_settings_are_saved_as_given(self):
+        pid = js(self.client.post("/api/projects/", json.dumps({"data": {"scenes": [], "live": {"on": True, "asset": 3, "delay": 1.5}}}), "application/json"))["id"]
+        self.assertEqual(js(self.client.get(f"/api/projects/{pid}/"))["data"]["live"], {"on": True, "asset": 3, "delay": 1.5})
+
+    def test_import_garbage(self):
+        r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("x.nigar", b"garbage")})
+        self.assertEqual(r.status_code, 400)
+
+
+class AITests(TestCase):
+    def test_extract_json_tolerates_fences_and_chatter(self):
+        o = ai.extract_json('Here you go:\n```json\n{"title":"a {b}","scenes":[{"type":"title","data":{}}]}\n```\nThanks')
+        self.assertEqual(o["title"], "a {b}")
+
+    def test_not_configured(self):
+        with override_settings(ANTHROPIC_API_KEY="", OLLAMA_URL=""):
+            r = self.client.post("/api/ai/outline/", json.dumps({"topic": "x"}), "application/json")
+            self.assertEqual(r.status_code, 503)
+
+    def test_outline_with_mock_anthropic(self):
+        reply = {"content": [{"type": "text", "text": json.dumps({"title": "T", "scenes": [
+            {"type": "title", "data": {"title": "Hi"}, "narr": "hello"}, {"type": "bullets", "data": {"items": []}}, "junk"]})}]}
+        with override_settings(ANTHROPIC_API_KEY="k"), mock.patch.object(ai, "_post", return_value=reply) as m:
+            r = self.client.post("/api/ai/outline/", json.dumps({"topic": "x", "lang": "en"}), "application/json")
+            self.assertEqual(r.status_code, 200)
+            out = js(r)
+            self.assertEqual(len(out["scenes"]), 2)       # junk dropped
+            self.assertIn("English", m.call_args[0][1]["messages"][0]["content"])
+
+
+@override_settings(MEDIA_ROOT=_MEDIA)
+class Hardening(TestCase):
+    """v1.3.1 — regression tests for the bug-fix pass."""
+
+    def _put(self, pid, payload):
+        return self.client.put(f"/api/projects/{pid}/", json.dumps(payload), "application/json")
+
+    def test_bad_duration_is_not_a_500(self):
+        r = self.client.post("/api/projects/", json.dumps({"duration": "abc", "data": {"scenes": []}}), "application/json")
+        self.assertEqual(r.status_code, 200)
+        pid = js(r)["id"]
+        self.assertEqual(self._put(pid, {"duration": "NaN"}).status_code, 200)
+        self.assertEqual(Project.objects.get(pk=pid).duration, 0)
+
+    def test_auto_version_keeps_count_and_listing_backfills(self):
+        p = Project.objects.create(title="t", data=json.dumps({"scenes": [{"id": "1"}, {"id": "2"}]}), scenes_count=2, duration=7)
+        self._put(p.pk, {"data": {"scenes": [{"id": "1"}]}})
+        v = ProjectVersion.objects.get(project=p)
+        self.assertEqual((v.scenes_count, v.duration), (2, 7))
+        v.scenes_count = 0                       # simulate a row written by an older version
+        v.save()
+        vs = js(self.client.get(f"/api/projects/{p.pk}/versions/"))["versions"]
+        self.assertEqual(vs[0]["scenes"], 2)
+        v.refresh_from_db()
+        self.assertEqual(v.scenes_count, 2)      # stored, so it is never parsed again
+
+    def test_conflict_detection(self):
+        pid = js(self.client.post("/api/projects/", json.dumps({"data": {"scenes": []}}), "application/json"))["id"]
+        stamp = js(self.client.get(f"/api/projects/{pid}/"))["updated"]
+        r = self._put(pid, {"data": {"scenes": [{"id": "a"}]}, "base": stamp})          # first tab saves
+        self.assertEqual(r.status_code, 200)
+        r = self._put(pid, {"data": {"scenes": [{"id": "b"}]}, "base": stamp})          # second tab has a stale stamp
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(js(r)["error"], "conflict")
+        r = self._put(pid, {"data": {"scenes": [{"id": "b"}]}, "base": stamp, "force": True})
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self._put(pid, {"data": {"scenes": []}}).status_code, 200)     # old clients (no stamp) still work
+
+    def test_zip_bomb_json_is_rejected(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("project.json", b" " * (bundle.MAX_JSON_BYTES + 1))   # tiny when compressed, huge when inflated
+        r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", buf.getvalue())})
+        self.assertEqual(r.status_code, 400)
+
+    def test_timed_autosaves_prune_old_auto_versions(self):
+        from . import views
+        p = Project.objects.create(title="t", data='{"scenes":[],"n":0}')
+        ProjectVersion.objects.create(project=p, data="{}", auto=False, note="manual")
+        with mock.patch.object(views, "KEEP_AUTO_VERSIONS", 3), \
+                mock.patch.object(views, "AUTO_VERSION_EVERY", timedelta(seconds=-1)):
+            for n in range(1, 7):
+                r = self.client.put(f"/api/projects/{p.pk}/", json.dumps({"data": {"scenes": [], "n": n}}), "application/json")
+                self.assertEqual(r.status_code, 200)
+        autos = [json.loads(v.data)["n"] for v in p.versions.filter(auto=True)]
+        self.assertEqual(autos, [5, 4, 3])  # newest first, each holding the state before its save
+        self.assertEqual(p.versions.filter(auto=False).count(), 1)  # manual versions are never pruned
+
+    def test_malformed_bundles_are_rejected_not_500(self):
+        good = {"magic": bundle.MAGIC, "data": {"scenes": []}}
+        asset = [{"id": 1, "ext": "png", "width": [1]}]
+        cases = {
+            "root is a list": "[1]",
+            "root is a string": '"x"',
+            "assets is a number": json.dumps({**good, "assets": 5}),
+            "assets is null": json.dumps({**good, "assets": None}),
+            "bad asset number": json.dumps({**good, "assets": asset}),
+            "nested too deep": "[" * 100000 + "]" * 100000,
+            "deep data": '{"magic":"%s","data":{"scenes":[],"x":%s%s}}' % (bundle.MAGIC, "[" * 5000, "]" * 5000),
+        }
+        for name, text in cases.items():
+            with self.subTest(name):
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w") as z:
+                    z.writestr("project.json", text)
+                    z.writestr("assets/1.png", PNG)
+                r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", buf.getvalue())})
+                self.assertEqual(r.status_code, 400)
+        self.assertEqual(Project.objects.count(), 0)
+
+
+class Misc(TestCase):
+    def test_health_and_stats(self):
+        self.assertTrue(js(self.client.get("/healthz"))["ok"])
+        self.assertIn("projects", js(self.client.get("/api/stats/")))
+
+    @override_settings(LOGIN_REQUIRED=True)
+    def test_login_required(self):
+        self.assertEqual(self.client.get("/api/projects/").status_code, 401)
+        self.assertEqual(self.client.get("/").status_code, 302)
+
+
+class Pages(TestCase):
+    def test_home_editor_guide_login(self):
+        r = self.client.get("/")
+        self.assertContains(r, 'dir="rtl"')
+        self.assertContains(r, "studio/js/engine/core.js")
+        p = Project.objects.create(title="درس", data=json.dumps({"scenes": []}))
+        r = self.client.get(f"/p/{p.pk}/")
+        self.assertEqual(r.status_code, 200)
+        for name in ("scenes_data.js", "export.js", "narrate.js", "boot.js"):
+            self.assertContains(r, name)
+        self.assertEqual(self.client.get("/p/9999/").status_code, 404)
+        self.assertEqual(self.client.get("/guide/").status_code, 200)
+        self.assertEqual(self.client.get("/accounts/login/").status_code, 200)
+
+    def test_language_cookie_sets_direction(self):
+        self.client.cookies["ns_lang"] = "en"
+        self.assertContains(self.client.get("/"), 'dir="ltr"')
+        self.client.cookies["ns_lang"] = "ku"
+        r = self.client.get("/")
+        self.assertContains(r, 'lang="ckb"')
+        self.assertContains(r, 'dir="rtl"')
+
+    def test_every_script_in_the_editor_exists(self):
+        from pathlib import Path
+        from .views import EDITOR_JS, ENGINE_JS
+        base = Path(__file__).resolve().parent / "static" / "studio" / "js"
+        for n in ENGINE_JS:
+            self.assertTrue((base / "engine" / f"{n}.js").exists(), n)
+        for n in EDITOR_JS:
+            self.assertTrue((base / "editor" / f"{n}.js").exists(), n)

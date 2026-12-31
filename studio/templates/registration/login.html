@@ -1,0 +1,10 @@
+{% extends "studio/base.html" %}
+{% block title %}Login{% endblock %}
+{% block body %}
+<main class="login-wrap"><form method="post" class="login-card card">{% csrf_token %}
+  <div class="brand-mark" aria-hidden="true"></div>
+  <h1 data-i18n="app_name">Nigar Studio</h1>
+  {{ form.as_p }}
+  <button class="btn btn-primary" type="submit" data-i18n="login">Login</button>
+</form></main>
+{% endblock %}

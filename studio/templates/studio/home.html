@@ -1,0 +1,87 @@
+{% extends "studio/base.html" %}
+{% load static %}
+{% block title %}Nigar Studio{% endblock %}
+{% block body %}
+{% csrf_token %}
+<header class="top">
+  {% include "studio/_logo.html" %}
+  <span class="sp"></span>
+  <a class="btn btn-ghost btn-sm" href="/guide/" target="_blank" rel="noopener"><span data-i18n="guide">Guide</span></a>
+  <span id="switchers" class="row" style="gap:2px"></span>
+  {% if LOGIN_REQUIRED and user.is_authenticated %}<form method="post" action="/accounts/logout/">{% csrf_token %}<button class="btn btn-ghost btn-sm" data-i18n="logout">Logout</button></form>{% endif %}
+</header>
+<main>
+  <section class="hero wrapw">
+    <div class="hero-art" aria-hidden="true"><svg viewBox="-100 -100 200 200" fill="none" stroke="currentColor" style="color:var(--primary)"><g stroke-width=".7"><rect x="-60" y="-60" width="120" height="120"/><rect x="-60" y="-60" width="120" height="120" transform="rotate(45)" style="stroke:var(--accent)"/><circle r="85"/><circle r="52" style="stroke:var(--accent)"/><rect x="-36" y="-36" width="72" height="72" transform="rotate(22.5)"/><rect x="-36" y="-36" width="72" height="72" transform="rotate(67.5)" style="stroke:var(--accent)"/></g></svg></div>
+    <h1 data-i18n-html="hero_h">Turn what you know into <em>stunning videos</em></h1>
+    <p data-i18n="hero_p">Write an outline, pick a theme — Nigar builds animated, beautifully typeset lessons and presentations in Persian, Kurdish and English. 4K export, voice-over, music, all in your browser.</p>
+    <div class="row wrap">
+      <button class="btn btn-primary btn-lg" id="btn-new"><span data-i18n="new_project">New project</span></button>
+      <button class="btn btn-lg" id="btn-text" data-i18n="from_text">From text</button>
+      <button class="btn btn-lg" id="btn-ai" data-i18n="ai_make">AI storyboard</button>
+      <label class="btn btn-lg btn-ghost" for="imp-file" data-i18n="import_project">Import .nigar</label><input id="imp-file" type="file" accept=".nigar,.zip" hidden>
+    </div>
+    <div class="feat">
+      <div class="card"><b data-i18n="f1_t">23 scene types</b><span data-i18n="f1_d">Bullets, charts, code, formulas, quizzes, mind maps…</span></div>
+      <div class="card"><b data-i18n="f2_t">18 themes · 3 languages</b><span data-i18n="f2_d">Flawless RTL/LTR typography for Persian, Kurdish, English</span></div>
+      <div class="card"><b data-i18n="f3_t">Voice, music & effects</b><span data-i18n="f3_d">Record narration, built-in music, sound design</span></div>
+      <div class="card"><b data-i18n="f4_t">Export anywhere</b><span data-i18n="f4_d">MP4, WebM, PNG, PDF, subtitles — up to 4K</span></div>
+    </div>
+  </section>
+  <section class="wrapw">
+    <div class="sec-h"><h2 data-i18n="start_from">Start from a template</h2></div>
+    <div class="tpl-row" id="tpls"></div>
+    <div class="sec-h"><h2 data-i18n="my_projects">My projects</h2><span class="chip" id="pcount"></span><span class="sp"></span>
+      <input class="input" id="q" style="max-width:240px" data-i18n-ph="search" type="search">
+      <select class="select" id="sort" style="max-width:170px"><option value="updated" data-i18n="sort_recent">Recent</option><option value="title" data-i18n="sort_title">Title</option><option value="dur" data-i18n="sort_dur">Length</option></select>
+    </div>
+    <div class="projs" id="projs"></div>
+    <p class="muted small" id="foot" style="margin:34px 0 50px;text-align:center"></p>
+  </section>
+</main>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script>window.NS_URLS={mediabunny:"{% static 'studio/vendor/mediabunny/mediabunny.min.js' %}"};</script>
+<script src="{% static 'studio/js/engine/core.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/themes.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/video.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/live.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_base.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_media.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_data.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_misc.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_social.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/graph.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_it.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_it2.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_demo.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/winui.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/winscreens.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_win.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/win_library.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_clip.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_promo.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_promo2.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/promo_library.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_symbols.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_parts.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_elec.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_circuit.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_elec2.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_elec3.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/scenes_elec4.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library2.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library3.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library4.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library5.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library6.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/elec_library7.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/timeline.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/outline.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/templates.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/engine/export.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/newproject.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/home.js' %}?v={{ V }}"></script>
+{% endblock %}

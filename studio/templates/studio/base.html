@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+<html lang="{{ UI_HTML_LANG }}" dir="{{ UI_DIR }}" data-theme="{% if UI_THEME == 'dark' %}dark{% else %}light{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{% block title %}Nigar Studio{% endblock %}</title>
+<meta name="theme-color" content="#0a8f9c">
+<link rel="icon" type="image/svg+xml" href="{% static 'studio/img/logo.svg' %}">
+<script>
+/* first paint: pick the right theme before CSS applies (no flash) */
+(function(){var m="{{ UI_THEME }}";if(m==="auto"){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=m})();
+</script>
+<link rel="stylesheet" href="{% static 'studio/css/fonts.css' %}?v={{ V }}">
+<link rel="stylesheet" href="{% static 'studio/css/app.css' %}?v={{ V }}">
+{% block head %}{% endblock %}
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+{% block body %}{% endblock %}
+<script src="{% static 'studio/js/i18n.js' %}?v={{ V }}"></script>
+<script src="{% static 'studio/js/common.js' %}?v={{ V }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

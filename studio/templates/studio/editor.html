@@ -1,0 +1,19 @@
+{% extends "studio/base.html" %}
+{% load static %}
+{% block title %}{{ p.title|default:"Nigar Studio" }}{% endblock %}
+{% block bodyclass %}ed-body{% endblock %}
+{% block body %}
+{% csrf_token %}
+<header class="ed-top" id="top"></header>
+<div class="ed">
+  <aside class="ed-list" id="list"></aside>
+  <section class="ed-stage" id="stage"></section>
+  <aside class="ed-insp" id="insp"></aside>
+  <section class="ed-tl" id="tl"></section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>document.body.dataset.pid="{{ p.pk }}";window.NS_URLS={mediabunny:"{% static 'studio/vendor/mediabunny/mediabunny.min.js' %}"};</script>
+{% for f in js %}<script src="{% static f %}?v={{ V }}"></script>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,9 @@
+const chromium = require("@sparticuz/chromium").default || require("@sparticuz/chromium"); const puppeteer = require("puppeteer-core"); const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const b = await puppeteer.launch({ args: [...chromium.args, "--no-sandbox"], executablePath: await chromium.executablePath(), headless: "shell" }); const errs = [];
+  const shot = async (lang, theme, name, w = 1440, h = 900, full = false, action) => { const p = await b.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await p.setViewport({ width: w, height: h }); await p.evaluateOnNewDocument((l, t) => { localStorage.setItem("ng_lang", l); localStorage.setItem("ng_theme", t); }, lang, theme); await p.goto("file:///home/claude/nigar/GUIDE.html"); await sleep(500); if (action) await action(p); await p.screenshot({ path: __dirname + "/out/" + name, fullPage: full }); await p.close(); };
+  await shot("fa", "light", "guide-fa-light.png"); await shot("en", "dark", "guide-en-dark.png", 1440, 900, false, (p) => p.evaluate(() => document.getElementById("outline").scrollIntoView())); await shot("ku", "dark", "guide-ku-dark.png", 1440, 900, false, (p) => p.evaluate(() => document.getElementById("scenes").scrollIntoView())); await shot("fa", "light", "guide-mobile.png", 390, 800);
+  const p = await b.newPage(); await p.setViewport({ width: 1200, height: 800 }); await p.evaluateOnNewDocument(() => { localStorage.setItem("ng_lang", "en"); }); await p.goto("file:///home/claude/nigar/GUIDE.html"); await p.type("#q", "microphone"); await sleep(200);
+  console.log("search 'microphone' visible sections:", await p.evaluate(() => [...document.querySelectorAll("main section:not(.hide)")].map((s) => s.id).join(",")));
+  console.log("errors:", errs.length ? errs.join("; ") : "none"); await b.close();
+})();

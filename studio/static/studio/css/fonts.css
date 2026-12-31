@@ -1,0 +1,22 @@
+/* Nigar Studio — self-hosted fonts (all OFL / free licences, see fonts/LICENSES.txt). Works fully offline. */
+@font-face{font-family:"Vazirmatn";src:url("../fonts/Vazirmatn-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Naskh Arabic";src:url("../fonts/NotoNaskh-500.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Noto Naskh Arabic";src:url("../fonts/NotoNaskh-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Amiri";src:url("../fonts/Amiri-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Amiri";src:url("../fonts/Amiri-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Scheherazade New";src:url("../fonts/Scheherazade-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Aref Ruqaa";src:url("../fonts/ArefRuqaa-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Reem Kufi";src:url("../fonts/ReemKufi-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Mada";src:url("../fonts/Mada-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Mada";src:url("../fonts/Mada-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/Inter-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Inter";src:url("../fonts/Inter-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("../fonts/DMSans-var.woff2") format("woff2");font-weight:100 1000;font-style:normal;font-display:swap}
+@font-face{font-family:"Montserrat";src:url("../fonts/Montserrat-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Bitter";src:url("../fonts/Bitter-var.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Anton";src:url("../fonts/Anton-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"DejaVu Sans Mono";src:url("../fonts/DejaVuMono-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"DejaVu Sans Mono";src:url("../fonts/DejaVuMono-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+/* Nigar Symbols: Greek (Ω µ π …), math, arrows, ticks, sub/superscripts — a small subset of DejaVu Sans used as a per-glyph fallback so electronics/maths text renders the same everywhere */
+@font-face{font-family:"Nigar Symbols";src:url("../fonts/NigarSymbols-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Nigar Symbols";src:url("../fonts/NigarSymbols-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}

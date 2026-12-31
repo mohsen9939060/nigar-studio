@@ -1,0 +1,115 @@
+"""
+.nigar bundle: a zip with project.json + every asset used by the project.
+Lets you move a project between machines, back it up, or share it.
+بسته‌ی .nigar: یک zip شامل project.json و همه‌ی فایل‌های پروژه — برای پشتیبان‌گیری و انتقال.
+"""
+import hashlib
+import io
+import json
+import mimetypes
+import zipfile
+import zlib
+
+from django.core.files.base import ContentFile
+
+from ..models import Asset
+
+MAGIC = "nigar-studio-bundle"
+MAX_JSON_BYTES = 24 * 1024 * 1024
+
+
+def asset_ids(node, acc=None):
+    """Convention: every reference to an uploaded file is an int stored under a key named 'asset'."""
+    acc = set() if acc is None else acc
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "asset" and isinstance(v, int) and not isinstance(v, bool):
+                acc.add(v)
+            else:
+                asset_ids(v, acc)
+    elif isinstance(node, list):
+        for v in node:
+            asset_ids(v, acc)
+    return acc
+
+
+def remap(node, mapping):
+    if isinstance(node, dict):
+        for k, v in list(node.items()):
+            if k == "asset" and isinstance(v, int) and not isinstance(v, bool):
+                node[k] = mapping.get(v)
+            else:
+                remap(v, mapping)
+    elif isinstance(node, list):
+        for v in node:
+            remap(v, mapping)
+    return node
+
+
+def build(project):
+    data = project.payload()
+    ids = asset_ids(data)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        manifest = []
+        for a in Asset.objects.filter(pk__in=ids):
+            try:
+                with a.file.open("rb") as fh:
+                    blob = fh.read()
+            except (FileNotFoundError, ValueError):
+                continue
+            ext = (a.file.name.rsplit(".", 1)[-1] if "." in a.file.name else "bin")
+            z.writestr(f"assets/{a.pk}.{ext}", blob)
+            manifest.append({"id": a.pk, "name": a.name, "kind": a.kind, "mime": a.mime, "ext": ext, "width": a.width,
+                             "height": a.height, "duration": a.duration, "source": a.source})
+        z.writestr("project.json", json.dumps({"magic": MAGIC, "version": 1, "title": project.title, "data": data,
+                                               "assets": manifest}, ensure_ascii=False))
+    return buf.getvalue()
+
+
+def read(blob, max_bytes):
+    """Return (title, data, mapping old_id→Asset) after importing the files. Raises ValueError on bad input."""
+    try:
+        z = zipfile.ZipFile(io.BytesIO(blob))
+        if z.getinfo("project.json").file_size > MAX_JSON_BYTES:      # check the declared size BEFORE inflating (zip-bomb guard)
+            raise ValueError("too large")
+        meta = json.loads(z.read("project.json").decode("utf-8"))
+    except (zipfile.BadZipFile, zlib.error, KeyError, ValueError, RecursionError):
+        raise ValueError("not a nigar bundle")
+    if not (isinstance(meta, dict) and meta.get("magic") == MAGIC and isinstance(meta.get("data"), dict)
+            and isinstance(meta.get("assets", []), list)):
+        raise ValueError("not a nigar bundle")
+    mapping = {}
+    total = 0
+    for m in meta.get("assets", []):
+        try:
+            name = f"assets/{int(m['id'])}.{m.get('ext', 'bin')}"
+            info = z.getinfo(name)
+        except (KeyError, ValueError, TypeError):
+            continue
+        total += info.file_size
+        if total > max_bytes:
+            raise ValueError("too large")
+        try:
+            raw = z.read(name)
+        except (zipfile.BadZipFile, zlib.error):
+            raise ValueError("not a nigar bundle")
+        kind = m.get("kind") if m.get("kind") in ("image", "audio", "video", "font") else "image"
+        try:
+            mapping[int(m["id"])] = store(raw, str(m.get("name", "file"))[:200], kind, m.get("mime") or mimetypes.guess_type(name)[0] or "application/octet-stream",
+                                          m.get("width", 0), m.get("height", 0), m.get("duration", 0), m.get("source", "upload"))
+        except (TypeError, OverflowError):  # non-numeric or infinite width/height/duration
+            raise ValueError("not a nigar bundle")
+    return str(meta.get("title", ""))[:200], meta["data"], {k: a.pk for k, a in mapping.items()}
+
+
+def store(raw, name, kind, mime, width=0, height=0, duration=0, source="upload"):
+    sha = hashlib.sha256(raw).hexdigest()
+    hit = Asset.objects.filter(sha256=sha, kind=kind).first()
+    if hit:
+        return hit
+    a = Asset(name=name, kind=kind, mime=mime, size=len(raw), sha256=sha, source=source if source in ("upload", "mic", "tts") else "upload",
+              width=max(0, int(width or 0)), height=max(0, int(height or 0)), duration=float(duration or 0))
+    a.file.save(name or "file", ContentFile(raw), save=False)
+    a.save()
+    return a
