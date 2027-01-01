@@ -44,8 +44,15 @@
   // ---- compile --------------------------------------------------------------------------------------------------------------
   // narration timing: a scene must stay on screen long enough for its script (same 2 words/s as docs/SCENE_SYNTAX.md)
   NS.NARR_WPS = 2;
+  // "[>]" in a narration script marks the word at which the next list item appears. It is never shown or spoken.
+  const MARK = /\[>\]/;
+  NS.narrText = (v) => { const s = String(v || ""); return MARK.test(s) ? s.split(MARK).join(" ").replace(/[ \t]{2,}/g, " ").trim() : s; };
+  /** position of every mark as a share (0..1) of the spoken words */
+  NS.narrMarks = (v) => { const n = String(v || "").split(MARK).map((p) => p.split(/\s+/).filter(Boolean).length), total = n.reduce((a, b) => a + b, 0); let acc = 0; return n.slice(0, -1).map((c) => (total ? (acc += c) / total : 0)); };
+  /** time of item i (scene seconds): its mark, the usual step after the last mark, or the usual timing without marks */
+  NS.revealAt = (at, i, start, step) => (!at ? start + i * step : i < at.length ? at[i] : at[at.length - 1] + (i - at.length + 1) * step);
   NS.TYPE_RATE = 0.4; // on-screen typing speed (1 = the original speed): terminal, code and cursor tutorials
-  NS.narrDur = (s) => { const words = String(s.narr || "").trim().split(/\s+/).filter(Boolean).length, def = NS.SCENES[s.type].dur(s.data); return Math.round(Math.max(def, words ? words / NS.NARR_WPS + 1.2 : 0) * 10) / 10; };
+  NS.narrDur = (s) => { const words = NS.narrText(s.narr).trim().split(/\s+/).filter(Boolean).length, def = NS.SCENES[s.type].dur(s.data); return Math.round(Math.max(def, words ? words / NS.NARR_WPS + 1.2 : 0) * 10) / 10; };
   NS.sceneDur = (s) => { const def = NS.SCENES[s.type]; if (!def) return 3; if (s.audio && s.audio.fit && s.audio.dur) return s.audio.dur + 0.6; return s.dur > 0 ? s.dur : Math.round(def.dur(s.data || def.def()) * 10) / 10; };
   NS.compile = (P) => {
     NS.lang = P.lang || "fa"; NS.numerals = P.numerals || "auto";
@@ -62,7 +69,7 @@
   /** sound-effect cues on the global timeline */
   NS.cues = (C) => {
     const out = [];
-    C.items.forEach((it) => { if (it.i && it.tx.type !== "cut") out.push({ t: it.start + it.tx.dur * 0.15, k: it.tx.type === "flash" ? "ding" : "whoosh" }); const base = it.start + (it.i ? it.tx.dur : 0) * 0.5; if (it.def.cues && !(it.s.type === "title" && false)) it.def.cues(it.s.data, it.dur).forEach((c) => { if (c.t < it.dur - 0.1) out.push({ t: base + c.t, k: c.k }); }); });
+    C.items.forEach((it) => { if (it.i && it.tx.type !== "cut") out.push({ t: it.start + it.tx.dur * 0.15, k: it.tx.type === "flash" ? "ding" : "whoosh" }); const at = NS.marksOf(it), base = it.start + (at ? 0 : (it.i ? it.tx.dur : 0) * 0.5); if (it.def.cues && !(it.s.type === "title" && false)) it.def.cues(it.s.data, it.dur, at).forEach((c) => { if (c.t < it.dur - 0.1) out.push({ t: base + c.t, k: c.k }); }); });
     return out.sort((a, b) => a.t - b.t);
   };
 
@@ -92,6 +99,7 @@
     ctx.save(); if (!transparent) NS.drawBackground(ctx, E, k, item.start + T, k.bgStyle);
     const S = { E, k, d: item.s.data, lang: C.lang, rtl: C.lang !== "en", es: (item.s.anim && item.s.anim.style) || C.P.enter || "rise", dur: item.dur, sc: item.s, item };
     S.cache = (key, fn) => { const kk = `${W}x${H}|${key}`; return item.cache[kk] !== undefined ? item.cache[kk] : (item.cache[kk] = fn()); };
+    const at = NS.marksOf(item); S.at = at && at.map((v) => v * speed);
     ctx.save(); cam(ctx, item, Math.max(0, T), E, C.P);
     try { item.def.render(ctx, Math.max(0, T) * speed, S); } catch (e) { if (!item.warned) { item.warned = true; console.error("scene", item.s.type, e); } }
     ctx.restore(); ctx.restore();
@@ -180,20 +188,30 @@
     }
     const edges = [a, ...bounds, b]; return parts.map((x, i) => ({ start: edges[i], end: edges[i + 1], text: x }));
   };
+  /** where the voice speaks inside a scene, in timeline seconds (the whole scene when it has no recording) */
+  NS.speechSpan = (it) => {
+    const A = NS.audio, s = it.s, au = s.audio, lead = it.start + (it.i ? it.tx.dur : 0); let a = lead + 0.3, b = it.end - 0.3, pauses = null;
+    if (au && au.asset && (+au.dur > 0 || (A && A.info && A.info.has(au.asset)))) {      // follow the voice, not the scene
+      const clip = it.start + (it.i ? it.tx.dur * 0.5 : 0) + (+au.offset || 0) + 0.15, info = A && A.info ? A.info.get(au.asset) : null;
+      const sa = info ? clip + info.s - 0.08 : clip, sb = info ? clip + info.e + 0.12 : clip + au.dur;
+      const wa = Math.max(sa, it.start + (it.i ? it.tx.dur * 0.5 : 0)), wb = Math.min(sb, it.end);
+      if (wb - wa >= 0.8) { a = wa; b = wb; if (info) pauses = info.pauses.map((p) => ({ t: clip + p.t, d: p.d })); }
+    }
+    return { a, b, pauses };
+  };
+  /** item times from the marks of a scene's narration (scene seconds), or null without marks */
+  NS.marksOf = (it) => {
+    const m = NS.narrMarks(it.s.narr); if (!m.length) return null;
+    const { a, b } = NS.speechSpan(it), last = Math.max(0, it.dur - 1);
+    return m.map((f) => clamp(a + f * Math.max(0, b - a) - it.start, 0, last));
+  };
   const capMemo = new WeakMap();
   NS.captionCues = (C) => {
     const A = NS.audio, ver = A && A.ver ? A.ver : 0, hit = capMemo.get(C); if (hit && hit.ver === ver) return hit.cues;
     const out = [];
     C.items.forEach((it) => {
-      const s = it.s, txt = String(s.cap || s.narr || "").trim(); if (!txt) return;
-      const lead = it.start + (it.i ? it.tx.dur : 0); let a = lead + 0.3, b = it.end - 0.3, pauses = null;
-      const au = s.audio;
-      if (au && au.asset && (+au.dur > 0 || (A && A.info && A.info.has(au.asset)))) {      // follow the voice, not the scene
-        const clip = it.start + (it.i ? it.tx.dur * 0.5 : 0) + (+au.offset || 0) + 0.15, info = A && A.info ? A.info.get(au.asset) : null;
-        const sa = info ? clip + info.s - 0.08 : clip, sb = info ? clip + info.e + 0.12 : clip + au.dur;
-        const wa = Math.max(sa, it.start + (it.i ? it.tx.dur * 0.5 : 0)), wb = Math.min(sb, it.end);
-        if (wb - wa >= 0.8) { a = wa; b = wb; if (info) pauses = info.pauses.map((p) => ({ t: clip + p.t, d: p.d })); }
-      }
+      const s = it.s, txt = NS.narrText(s.cap || s.narr).trim(); if (!txt) return;
+      const { a, b, pauses } = NS.speechSpan(it);
       if (b <= a) return; out.push(...NS.capPlan(txt, a, b, pauses));
     });
     capMemo.set(C, { ver, cues: out }); return out;

@@ -139,7 +139,7 @@
       F("items", "list", "موارد", "خاڵەکان", "Items", { add: () => ({ t: "" }), of: [F("t", "text", "نکته", "خاڵ", "Point"), F("s", "text", "توضیح ریز", "ڕوونکردنەوە", "Detail"), F("i", "emoji", "آیکن", "ئایکۆن", "Icon")] })],
     dur: (d) => 1.6 + (d.items || []).reduce((s, it) => s + Math.max(1.05, NS.readSecs(it.t) * 0.6 + NS.readSecs(it.s) * 0.4), 0),
     label: (d) => NS.stripMarkup(d.title || (d.items && d.items[0] && d.items[0].t)),
-    cues: (d, dur) => { const tm = bulletTiming(d, dur); return (d.items || []).map((_, i) => ({ t: tm.start + i * tm.step, k: "pop" })); },
+    cues: (d, dur, at) => { const tm = bulletTiming(d, dur); return (d.items || []).map((_, i) => ({ t: NS.revealAt(at, i, tm.start, tm.step), k: "pop" })); },
     render(ctx, T, S) {
       const { E, k, d, dur } = S, u = E.u, M = kit.M(E), items = (d.items || []).filter((it) => it && (it.t || it.s));
       const y0 = kit.heading(ctx, S, T, d.title), y1 = kit.bottom(E), n = items.length; if (!n) return;
@@ -153,8 +153,8 @@
       });
       let y = y0 + Math.max(0, (y1 - y0 - lay.total) / 2) * 0.5;
       items.forEach((it, i) => {
-        const r = lay.rows[i], st = start + i * step, p = prog(T, st, 0.6), rowH = r.h; let dim = 1;
-        if (d.focus !== false && n > 2) { const nxt = prog(T, start + (i + 1) * step, 0.5); dim = 1 - 0.42 * nxt; }
+        const r = lay.rows[i], st = NS.revealAt(S.at, i, start, step), p = prog(T, st, 0.6), rowH = r.h; let dim = 1;
+        if (d.focus !== false && n > 2 && !(S.at && i === n - 1)) { const nxt = prog(T, NS.revealAt(S.at, i + 1, start, step), 0.5); dim = 1 - 0.42 * nxt; }
         if (p > 0) {
           ctx.save(); const cy = y + rowH / 2;
           if (kit.in(ctx, S, p, { cx: x0 + sg * W / 2, cy })) {

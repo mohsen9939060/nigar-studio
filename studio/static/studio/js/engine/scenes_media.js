@@ -105,13 +105,13 @@
     fields: [F("title", "text", "عنوان", "ناونیشان", "Title"), F("items", "list", "کارت‌ها", "کارتەکان", "Cards", { add: () => ({ i: "⭐", h: "", d: "" }), of: [F("i", "emoji", "آیکن", "ئایکۆن", "Icon"), F("h", "text", "عنوان", "ناونیشان", "Heading"), F("d", "area", "توضیح", "ڕوونکردنەوە", "Description", { rows: 2 })] })],
     dur: (d) => 3 + (d.items || []).length * 0.9 + (d.items || []).reduce((s, i) => s + NS.readSecs(i.d) * 0.3, 0),
     label: (d) => NS.stripMarkup(d.title || (d.items[0] && d.items[0].h)),
-    cues: (d) => (d.items || []).map((_, i) => ({ t: 0.9 + i * 0.5, k: "pop" })),
+    cues: (d, dur, at) => (d.items || []).map((_, i) => ({ t: NS.revealAt(at, i, 0.9, 0.5), k: "pop" })),
     render(ctx, T, S) {
       const { E, k, d } = S, u = E.u, W = E.W, H = E.H, M = kit.M(E), items = (d.items || []).filter((i) => i.h || i.d), n = items.length; if (!n) return;
       const y0 = kit.heading(ctx, S, T, d.title), cols = E.tall ? (n > 4 ? 2 : 1) : n <= 3 ? n : n === 4 ? 2 : 3, rows = Math.ceil(n / cols), gap = 28 * u;
       const cw = (W - M * 2 - gap * (cols - 1)) / cols, ch = Math.min(E.tall ? 380 * u : 560 * u, (H - y0 - M - gap * (rows - 1)) / rows), oy = y0 + Math.max(0, (H - y0 - M - rows * ch - gap * (rows - 1)) / 2) * 0.6;
       items.forEach((it, i) => {
-        const r = Math.floor(i / cols), c0 = i % cols, c = S.rtl ? cols - 1 - c0 : c0, x = M + c * (cw + gap), y = oy + r * (ch + gap), p = kit.stag(T, i, 0.7, 0.5, 0.7); if (p <= 0) return;
+        const r = Math.floor(i / cols), c0 = i % cols, c = S.rtl ? cols - 1 - c0 : c0, x = M + c * (cw + gap), y = oy + r * (ch + gap), p = NS.prog(T, NS.revealAt(S.at, i, 0.7, 0.5), 0.7); if (p <= 0) return;
         ctx.save(); if (kit.in(ctx, S, p, { cx: x + cw / 2, cy: y + ch / 2 })) {
           kit.card(ctx, S, x, y, cw, ch, { r: k.radius * u * 0.8 }); const hue = [k.accent, k.accent2][i % 2], ir = Math.min(cw, ch) * 0.16;
           NS.circle(ctx, x + cw / 2, y + ch * 0.22 + ir * 0.2, ir, rgba(hue, 0.15), rgba(hue, 0.5), 3 * u); kit.icon(ctx, S, it.i, x + cw / 2, y + ch * 0.22 + ir * 0.2, ir * 1.05);

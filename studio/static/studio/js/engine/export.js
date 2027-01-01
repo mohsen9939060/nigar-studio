@@ -115,7 +115,7 @@
   /** one self-contained .html: a keyboard/touch slideshow with notes (n) and a theme toggle (t) */
   X.html = async (C, W, H, onProgress) => {
     const stills = await X.stills(C, W, H, "image/jpeg", onProgress), slides = [];
-    for (const s of stills) slides.push({ img: await blobToDataURL(s.blob), note: [s.item.s.narr, s.item.s.note].filter(Boolean).join("\n\n"), label: NS.sceneLabel(s.item.s) });
+    for (const s of stills) slides.push({ img: await blobToDataURL(s.blob), note: [NS.narrText(s.item.s.narr), s.item.s.note].filter(Boolean).join("\n\n"), label: NS.sceneLabel(s.item.s) });
     const rtl = C.lang !== "en", title = (C.P.title || "Presentation").replace(/[<&]/g, "");
     return new Blob([`<!doctype html><html lang="${C.lang === "ku" ? "ckb" : C.lang}" dir="${rtl ? "rtl" : "ltr"}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>
 :root{--bg:#0b1020;--fg:#eef2ff;--mut:#9aa6c8}html[data-t=light]{--bg:#eef2f8;--fg:#10182b;--mut:#5b6785}*{box-sizing:border-box}body{margin:0;height:100vh;background:var(--bg);color:var(--fg);font-family:system-ui,Tahoma,sans-serif;display:flex;flex-direction:column}
@@ -131,7 +131,7 @@ let sx=0;addEventListener("touchstart",e=>sx=e.touches[0].clientX);addEventListe
   };
 
   // ---- text exports ----------------------------------------------------------------------------------------------------------------------
-  X.script = (C) => { const lines = [`# ${C.P.title || ""}`, ""]; C.items.forEach((it, i) => { lines.push(`## ${i + 1}. ${NS.sceneLabel(it.s) || NS.pick(it.def.n, C.lang)}  (${NS.fmtTime(it.start)})`, ""); if (it.s.narr) lines.push(it.s.narr, ""); if (it.s.note) lines.push(`> ${it.s.note.replace(/\n/g, "\n> ")}`, ""); }); return lines.join("\n"); };
+  X.script = (C) => { const lines = [`# ${C.P.title || ""}`, ""]; C.items.forEach((it, i) => { lines.push(`## ${i + 1}. ${NS.sceneLabel(it.s) || NS.pick(it.def.n, C.lang)}  (${NS.fmtTime(it.start)})`, ""); if (it.s.narr) lines.push(NS.narrText(it.s.narr), ""); if (it.s.note) lines.push(`> ${it.s.note.replace(/\n/g, "\n> ")}`, ""); }); return lines.join("\n"); };
   X.chaptersText = (C) => NS.chapters(C).map((c) => `${NS.fmtTime(c.t).padStart(4, "0")} ${c.label}`).join("\n").replace(/^(\d):/gm, "0$1:");
   X.download = (blob, name) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 4000); };
   X.slug = (s) => String(s || "video").trim().replace(/[\\/:*?"<>|\s]+/g, "-").replace(/-+/g, "-").slice(0, 60) || "video";

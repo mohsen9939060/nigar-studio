@@ -68,7 +68,10 @@ Pick the scene from what the viewer needs to see. Use bullets only when nothing 
 - Never put two scenes of the same type next to each other, unless they are steps of one demonstration.
 - Change something every few scenes: example, diagram, question, comparison.
 - A quiz about every 2-3 minutes, only about things already explained. Wrong options must be believable.
-- List items appear early in the scene, so keep the narration of a list scene to 15-30 words.
+- In bullets, steps, cards and timeline scenes put `[>]` in the narration just before the words about each item:
+  one mark per item, in the same order. Without marks all items appear within the first seconds.
+  `// Start with the cable. [>] It carries the signal. [>] Then the router. It shares it.`
+  Do not use `[>]` in other scenes.
 
 ### Narration
 - Talk to one person ("you"), in short spoken sentences, in the order things appear on screen.
@@ -118,7 +121,7 @@ Documents  Music  notes.txt
 ## Remember
 - pwd — where am I
 - ls — what is here
-// Two questions, two commands. Ask them whenever you feel lost.
+// Two questions, two commands. [>] One asks where you are. [>] The other asks what is around you.
 
 ## Quick check
 ?? Which command shows the current folder?
@@ -138,6 +141,7 @@ Open a terminal and try both
 | `# Heading` | first one: title scene; later ones: chapter scene; a last empty one: closing scene |
 | `## Heading` (or `###`) | new scene; its type follows from its content |
 | `// text` | narration of the scene (several lines are joined) |
+| `[>]` inside narration | the next list item appears here (bullets, numbered steps, cards, timeline) |
 | `%% text` | speaker note, not shown |
 | blank line | ends a list |
 

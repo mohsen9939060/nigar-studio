@@ -108,8 +108,8 @@
     const run = async (close) => {
       const single = !!o.only, newOnly = !single && onlyNew.checked, ids = single ? [o.only] : S.P.scenes.filter((s) => s.narr).map((s) => s.id);
       if (!ids.length) { NS.toast(t("no_narration"), "err"); return false; }
-      const mk = (s) => `${vs.value}|${(+sp.value).toFixed(2)}|${NS.stripMarkup(s.narr)}`, todo = []; let skipped = 0;
-      for (const id of ids) { const s = S.scene(id), text = NS.stripMarkup(s.narr).trim(), au = s.audio;
+      const mk = (s) => `${vs.value}|${(+sp.value).toFixed(2)}|${NS.stripMarkup(NS.narrText(s.narr))}`, todo = []; let skipped = 0;
+      for (const id of ids) { const s = S.scene(id), text = NS.stripMarkup(NS.narrText(s.narr)).trim(), au = s.audio;
         if (!text || (newOnly && au && au.asset && (!au.tts || au.tts === mk(s)))) { skipped++; continue; } todo.push({ id, text, key: mk(s) }); }
       if (!todo.length) { NS.toast(t("tts_nothing_new"), "ok", 4000); return false; }
       const go = d.foot.lastChild, done = new Map(), failed = []; let next = 0, fin = 0, fatal = null; go.disabled = true; bar.firstChild.style.width = "0%";

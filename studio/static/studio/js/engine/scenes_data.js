@@ -8,16 +8,18 @@
   function track(ctx, S, T, items, o) {
     const { E, k } = S, u = E.u, W = E.W, H = E.H, M = kit.M(E), n = items.length; if (!n) return;
     const y0 = kit.heading(ctx, S, T, S.d.title), y1 = kit.bottom(E), tall = E.tall || n > 6 && !E.wide;
-    const lp = prog(T, 0.5, Math.min(2.2, 0.6 + n * 0.45), ease.io), step = 0.45;
+    const step = 0.45, timeOf = (i) => NS.revealAt(S.at, i, 0.7, step);
+    // with marks the line grows up to each item as it appears
+    const lp = !S.at ? prog(T, 0.5, Math.min(2.2, 0.6 + n * 0.45), ease.io) : items.slice(1).reduce((s, _, i) => s + prog(T, timeOf(i + 1) - 0.4, 0.4, ease.io), 0) / Math.max(1, n - 1);
     if (!tall) {
       const lineY = y0 + (y1 - y0) * (o.timeline ? 0.5 : 0.3), x0 = M, x1 = W - M, cw = (x1 - x0) / n;
       ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 8 * u; ctx.strokeStyle = rgba(k.accent, 0.18); ctx.beginPath(); ctx.moveTo(x0 + cw / 2, lineY); ctx.lineTo(x1 - cw / 2, lineY); ctx.stroke();
       const a = S.rtl ? x1 - cw / 2 : x0 + cw / 2, b = S.rtl ? x0 + cw / 2 : x1 - cw / 2; ctx.strokeStyle = k.accent; ctx.beginPath(); ctx.moveTo(a, lineY); ctx.lineTo(lerp(a, b, lp), lineY); ctx.stroke(); ctx.restore();
       items.forEach((it, i) => {
-        const c = S.rtl ? n - 1 - i : i, cx = x0 + cw * (c + 0.5), p = kit.stag(T, i, 0.7, step, 0.6, ease.back); if (p <= 0) return;
+        const c = S.rtl ? n - 1 - i : i, cx = x0 + cw * (c + 0.5), p = prog(T, timeOf(i), 0.6, ease.back); if (p <= 0) return;
         const up = o.timeline && i % 2 === 0, r = 38 * u; ctx.save(); const sc = clamp(p, 0, 1.15); ctx.translate(cx, lineY); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(p * 2);
         NS.circle(ctx, 0, 0, r, [k.accent, k.accent2][i % 2]); NS.text(ctx, o.timeline ? "" : NS.digits(i + 1, S.lang), 0, 14 * u, 40 * u, { color: k.accentInk, fam: k.F.display, rtl: false }); if (o.timeline) NS.circle(ctx, 0, 0, 13 * u, k.accentInk); ctx.restore();
-        const tp = prog(T, 0.9 + i * step, 0.6); if (tp <= 0) return; ctx.save(); ctx.globalAlpha *= tp;
+        const tp = prog(T, timeOf(i) + 0.2, 0.6); if (tp <= 0) return; ctx.save(); ctx.globalAlpha *= tp;
         const bw = cw - 24 * u, avail = o.timeline ? (y1 - y0) * 0.5 - 70 * u : y1 - lineY - 80 * u, hL = NS.fit(ctx, it.h || " ", bw, avail * 0.4, 54 * u, { fam: k.F.display, w: 700, lh: 1.25, min: 14 * u }), dL = it.d ? NS.fit(ctx, it.d, bw, avail - hL.h - 14 * u, 38 * u, { fam: k.F.body, w: 400, lh: 1.45, min: 11 * u }) : null;
         const when = it.when ? NS.fitLine(ctx, it.when, bw, 34 * u, { fam: k.F.body }) : 0;
         if (o.timeline) {
@@ -32,9 +34,9 @@
       const lx = S.rtl ? W - M - 38 * u : M + 38 * u, sg = kit.sign(S), rowH = (y1 - y0) / n, tx = lx + sg * 84 * u, tw = W - M * 2 - 84 * u;
       ctx.save(); ctx.lineCap = "round"; ctx.lineWidth = 8 * u; ctx.strokeStyle = rgba(k.accent, 0.18); ctx.beginPath(); ctx.moveTo(lx, y0 + rowH / 2); ctx.lineTo(lx, y1 - rowH / 2); ctx.stroke(); ctx.strokeStyle = k.accent; ctx.beginPath(); ctx.moveTo(lx, y0 + rowH / 2); ctx.lineTo(lx, lerp(y0 + rowH / 2, y1 - rowH / 2, lp)); ctx.stroke(); ctx.restore();
       items.forEach((it, i) => {
-        const cy = y0 + rowH * (i + 0.5), p = kit.stag(T, i, 0.7, step, 0.6, ease.back); if (p <= 0) return;
+        const cy = y0 + rowH * (i + 0.5), p = prog(T, timeOf(i), 0.6, ease.back); if (p <= 0) return;
         ctx.save(); const sc = clamp(p, 0, 1.15); ctx.translate(lx, cy); ctx.scale(sc, sc); ctx.globalAlpha *= clamp(p * 2); NS.circle(ctx, 0, 0, 34 * u, [k.accent, k.accent2][i % 2]); if (o.timeline) NS.circle(ctx, 0, 0, 11 * u, k.accentInk); else NS.text(ctx, NS.digits(i + 1, S.lang), 0, 13 * u, 36 * u, { color: k.accentInk, fam: k.F.display, rtl: false }); ctx.restore();
-        const tp = prog(T, 0.9 + i * step, 0.6); if (tp <= 0) return; ctx.save(); ctx.globalAlpha *= tp; ctx.translate(sg * (1 - tp) * -30 * u, 0);
+        const tp = prog(T, timeOf(i) + 0.2, 0.6); if (tp <= 0) return; ctx.save(); ctx.globalAlpha *= tp; ctx.translate(sg * (1 - tp) * -30 * u, 0);
         let yy = cy - rowH * 0.42; const hL = NS.fit(ctx, (it.when ? it.when + " — " : "") + (it.h || " "), tw, rowH * 0.45, 46 * u, { fam: k.F.display, w: 700, lh: 1.2, min: 14 * u }); NS.drawLayout(ctx, hL, tx, yy, { align: "start", color: k.ink, strong: k.accent });
         if (it.d) { const dL = NS.fit(ctx, it.d, tw, rowH * 0.5 - hL.h, 32 * u, { fam: k.F.body, w: 400, lh: 1.4, min: 11 * u }); NS.drawLayout(ctx, dL, tx, yy + hL.h + 4 * u, { align: "start", color: k.muted }); } ctx.restore();
       });
@@ -46,7 +48,7 @@
     fields: [F("title", "text", "عنوان", "ناونیشان", "Title"), F("steps", "list", "مراحل", "هەنگاوەکان", "Steps", { add: () => ({ h: "", d: "" }), of: [F("h", "text", "عنوان", "ناونیشان", "Heading"), F("d", "area", "توضیح", "ڕوونکردنەوە", "Description", { rows: 2 })] })],
     dur: (d) => 2.6 + (d.steps || []).length * 1.1 + (d.steps || []).reduce((s, i) => s + NS.readSecs(i.d) * 0.3, 0),
     label: (d) => NS.stripMarkup(d.title || (d.steps[0] && d.steps[0].h)),
-    cues: (d) => (d.steps || []).map((_, i) => ({ t: 0.7 + i * 0.45, k: "pop" })),
+    cues: (d, dur, at) => (d.steps || []).map((_, i) => ({ t: NS.revealAt(at, i, 0.7, 0.45), k: "pop" })),
     render(ctx, T, S) { track(ctx, S, T, (S.d.steps || []).filter((s) => s.h || s.d), {}); },
   });
   NS.regScene("timeline", {
@@ -55,7 +57,7 @@
     fields: [F("title", "text", "عنوان", "ناونیشان", "Title"), F("events", "list", "رویدادها", "ڕووداوەکان", "Events", { add: () => ({ when: "", h: "", d: "" }), of: [F("when", "text", "زمان", "کات", "When"), F("h", "text", "عنوان", "ناونیشان", "Heading"), F("d", "area", "توضیح", "ڕوونکردنەوە", "Description", { rows: 2 })] })],
     dur: (d) => 2.8 + (d.events || []).length * 1.2,
     label: (d) => NS.stripMarkup(d.title || (d.events[0] && d.events[0].h)),
-    cues: (d) => (d.events || []).map((_, i) => ({ t: 0.7 + i * 0.45, k: "pop" })),
+    cues: (d, dur, at) => (d.events || []).map((_, i) => ({ t: NS.revealAt(at, i, 0.7, 0.45), k: "pop" })),
     render(ctx, T, S) { track(ctx, S, T, (S.d.events || []).filter((s) => s.h || s.d || s.when), { timeline: true }); },
   });
 

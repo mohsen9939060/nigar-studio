@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.18
+- New: `[>]` in a narration script shows the next list item at that point (bullets, steps, cards, timeline), with its sound. With a recording the marks follow the voice (by word share). Marks are hidden in captions, TTS, teleprompter and exports. Scenes without marks look as before. No migration.
+- New test: tools/test/reveal.js. docs/SCENE_SYNTAX.md updated.
+
 ## 1.23.17
 - Docs only: docs/SCENE_SYNTAX.md now tells the writing assistant how to make an engaging lesson (plan, hook, scene choice, rhythm, narration, video kinds, final check), asks it to fence the answer with four backticks, and uses shorter scenes (20-35 narration words).
 
