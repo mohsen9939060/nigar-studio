@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.9: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.10: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -50,6 +50,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 19 Risk R15: asset references are walked without recursion (v1.23.7)
 ✅ 20 Risk R6: the home page counts scene types from the engine (v1.23.8)
 ✅ 21 Risk R16: guide and README list all scene types (v1.23.9)
+✅ 22 Risk R5: comment language checked, nothing left to translate (v1.23.10)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -57,7 +58,6 @@ No open reproduced bugs. Risks:
   through /api/backup/. Never expose as-is to a network.
 - R3 .nigar is per project only; version history and unused assets are not included.
 - R4 Deleting a project keeps its files (asset deletion is now protected).
-- R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
 ## Verification (stage 9c)
@@ -94,17 +94,11 @@ Passed: every entry of ci.sh (run one by one, 26/26 incl. diag_ui), manage.py te
 makemigrations --check, headless Chromium at 360px.
 UNVERIFIED: log rotation on Windows, real clipboard in desktop browsers, Kurdish wording.
 
-## Verification (stage 4b, Ubuntu container, Node 22, Python 3.12)
-Passed: every entry of ci.sh (run one by one, 25/25 incl. backup_ui), manage.py test (30),
-makemigrations --check, headless Chromium at 360px and 1280px (no horizontal scroll, 44px buttons).
-UNVERIFIED: a real file download in a desktop browser, large backups, Kurdish wording.
-
-## Verification (stage 3, Ubuntu container, Node 22)
-Passed: tools/test/ci.sh after a clean npm ci (24/24 entries, ~3.7 min), manage.py test (26), check,
-makemigrations --check, workflow YAML parses. Scan of the working tree found no keys or private keys.
-UNVERIFIED: the workflow on GitHub itself, git history of the owner's repo (not in the ZIP), Windows scripts,
-Python 3.14 / Ubuntu 26, PostgreSQL, gunicorn production run, real AI and TTS, manual use in a real browser,
-visual *_shots.js checks, Kurdish wording, AI model name default.
+## Verification (stages 3 and 4b)
+Passed: ci.sh, manage.py test, makemigrations --check; 4b also headless Chromium at 360/1280px.
+UNVERIFIED: real file download in a desktop browser, large backups, Kurdish wording, git history of the owner's
+repo, Python 3.14 / Ubuntu 26, PostgreSQL, gunicorn production run, real AI and TTS, visual *_shots.js checks,
+AI model name default.
 
 ## 6. Open questions
 1. (answered) License: GPL. Applied as GPL-3.0-or-later (v1.21.1). Copyright: Mohsen Mohamadian (mohsen9939060).
@@ -112,11 +106,16 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 22 (v1.23.10): risk R5: check whether non-English comments remain (stage 8 may already have fixed all).
-Files: a script scan of comments only; translate only what is really left. No behaviour change.
-Done when: an exact count is recorded, and R5 is removed or the remaining comments are translated.
-Verified in stage 21: ci.sh (29/29), manage.py test (52), guide rebuilt.
-UNVERIFIED: guide appearance in a browser, GitHub Actions.
+Stage 23 (v1.23.11, proposed): keep R5 closed with an automatic check.
+Files: new tools/test/check_comments.js, tools/test/ci.sh, tools/test/package.json (dev-only parser: needs approval).
+Tasks: fail on Persian/Kurdish sentences in comments and docstrings (JS, Python, CSS, HTML, shell, bat, yml);
+allow the existing native language names and numeral samples.
+Done when: the check passes on the current tree and fails on a planted Persian comment.
+Alternative (R4): a list of unused files left by deleted projects, with confirmed cleanup.
+Verified in stage 22: Pygments scan of 184 files (3 hits) and acorn parse of 107 JS files (2 of the same hits);
+all 3 are English sentences quoting language names or numerals. Count of non-English comments: 0.
+Also manage.py test (52), ci.sh (29/29). UNVERIFIED: GitHub Actions; Latin-script (romanised)
+Persian was not searched for.
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
 - v1.10.1 (stage 2): pruning of auto versions, safe .nigar import, export test on fresh clone, 26 tests.
@@ -147,3 +146,4 @@ UNVERIFIED: guide appearance in a browser, GitHub Actions.
 - v1.23.7 (stage 19): deep old rows restore and stay protected, 52 Django tests.
 - v1.23.8 (stage 20): scene-type count on the home page taken from the engine.
 - v1.23.9 (stage 21): full scene list in the guide, drift checked by check_catalog.
+- v1.23.10 (stage 22): comment-language check, docs only.

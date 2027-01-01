@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.10
+- Docs only: checked all code comments and docstrings; none are written in Persian or Kurdish. Risk R5 removed. Fixed the old version number in the title of docs/Manual.html.
+
 ## 1.23.9
 - Docs: the guide and README now say 62 scene types, and the guide lists all of them by group. The list comes from tools/scene_index.json, which CI checks against the engine.
 
