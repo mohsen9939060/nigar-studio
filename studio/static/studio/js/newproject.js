@@ -30,7 +30,7 @@
       const go = d.buttons.create; go.disabled = true; let P;
       try {
         if (tab === "tpl") { P = NS.fromTemplate(tpl, lang); if (theme) P.theme = { id: theme, over: {} }; if (format) { const f = NS.exp.FORMATS[format]; P.format = { preset: format, w: f.w, h: f.h, fps: 30 }; } }
-        else if (tab === "text") { if (!outline.value.trim()) { NS.toast(t("outline_empty"), "err"); go.disabled = false; return; } P = baseProject(); P.scenes = NS.outline.parse(outline.value); P.title = (P.scenes[0] && P.scenes[0].data.title) || ""; }
+        else if (tab === "text") { if (!outline.value.trim()) { NS.toast(t("outline_empty"), "err"); go.disabled = false; return; } P = baseProject(); NS.outline.apply(P, outline.value, { keepTheme: !!theme }); P.scenes = NS.outline.parse(outline.value); P.title = (P.scenes[0] && P.scenes[0].data.title) || ""; }
         else if (tab === "ai") {
           if (!ai.topic.value.trim() && !ai.notes.value.trim()) { NS.toast(t("ai_topic_req"), "err"); go.disabled = false; return; }
           go.textContent = t("ai_working"); const r = await NS.api("/api/ai/outline/", { body: { topic: ai.topic.value, lang, minutes: +ai.minutes.value || 3, audience: ai.audience.value, notes: ai.notes.value } });

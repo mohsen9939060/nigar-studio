@@ -52,7 +52,7 @@
   // ============================================================================ outline editor
   D.outline = () => {
     const ta = h("textarea", { class: "textarea code-in", rows: 20, style: { direction: "auto", textAlign: "start" } }); ta.value = NS.outline.stringify(S.P);
-    const apply = (mode) => (close) => { const sc = NS.outline.parse(ta.value); if (!sc.length) { NS.toast(t("outline_empty"), "err"); return false; } S.mutate((P) => { if (mode === "replace") P.scenes = sc; else if (mode === "append") P.scenes.push(...sc); else P.scenes.splice(S.idx(S.sel) + 1, 0, ...sc); }); S.select(sc[0].id, { force: true }); NS.toast(t("scenes_added", { n: NS.digits(sc.length, L()) }), "ok"); };
+    const apply = (mode) => (close) => { const sc = NS.outline.parse(ta.value); if (!sc.length) { NS.toast(t("outline_empty"), "err"); return false; } S.mutate((P) => { if (mode === "replace") { P.scenes = sc; NS.outline.apply(P, ta.value); } else if (mode === "append") P.scenes.push(...sc); else P.scenes.splice(S.idx(S.sel) + 1, 0, ...sc); }); if (mode === "replace") Z.invalidateAudio(); S.select(sc[0].id, { force: true }); NS.toast(t("scenes_added", { n: NS.digits(sc.length, L()) }), "ok"); };
     return NS.dialog({ title: t("edit_as_text"), icon: "text", width: 820, body: h("div", {}, h("p", { class: "muted small", style: { margin: "0 0 10px" } }, t("outline_help")), ta), buttons: [{ label: t("cancel") }, { label: t("insert_after"), onclick: apply("after") }, { label: t("append"), onclick: apply("append") }, { label: t("replace_all"), kind: "primary", onclick: async (c) => { if (!(await NS.confirm(t("replace_confirm")))) return false; return apply("replace")(c); } }] });
   };
 

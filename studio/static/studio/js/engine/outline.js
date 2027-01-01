@@ -9,11 +9,70 @@
   const bulletRe = /^\s*(?:[-*•+]|\d+[.)]|[۰-۹٠-٩]+[.)])\s+(.*)$/, numRe = /^\s*(?:\d+[.)]|[۰-۹٠-٩]+[.)])\s+/;
   const splitRow = (l) => l.trim().replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
 
+  /** direction marks: "@name value". Before the first heading they set the whole video; under a heading, that scene. */
+  const DIR = /^@(theme|music|transition|camera|enter|style)\s+(\S+)$/i, STYLES = { bullets: ["style", ["dots", "numbers", "check", "cards"]], text: ["mode", ["plain", "statement", "callout"]] };
+  // the home page does not load audio.js, so the moods are listed here too (tools/test/direction.js keeps them equal)
+  O.MOODS = ["none", "calm", "inspire", "tech", "epic", "warm", "oriental", "lofi", "promo", "neon", "cinema", "sunny"];
+  const pick = (list, v) => list.find((k) => k.toLowerCase() === String(v).toLowerCase());
+  const VALID = { theme: (v) => pick(Object.keys(NS.THEMES), v), music: (v) => pick(O.MOODS, v), transition: (v) => pick(Object.keys(NS.TRANSITIONS), v), camera: (v) => pick(Object.keys(NS.CAMS), v), enter: (v) => pick(NS.ENTER, v) };
+  /** the whole-video settings written in a text; theme and music count anywhere, the rest only before the first heading */
+  O.settings = (src) => {
+    const out = {}; let fence = false, head = false;
+    for (const raw of String(src || "").split("\n")) {
+      const line = raw.trim();
+      if (/^```/.test(line)) { fence = !fence; head = true; continue; }
+      if (fence || !line) continue;
+      const m = DIR.exec(line); if (!m) { head = true; continue; }
+      const k = m[1].toLowerCase(); if (k === "style" || (head && k !== "theme" && k !== "music")) continue;
+      const v = VALID[k](m[2]); if (v) out[k] = v;
+    }
+    return out;
+  };
+  /** puts the settings of a text on a project; keepTheme: the user chose a theme by hand, which wins */
+  O.apply = (P, src, o = {}) => {
+    const s = O.settings(src);
+    if (s.theme && !o.keepTheme && P.theme.id !== s.theme) P.theme = { id: s.theme, over: {} };
+    if (s.music) Object.assign(P.audio.music, s.music === "none" ? { src: "none" } : { src: "builtin", mood: s.music });
+    if (s.camera) P.cam = s.camera;
+    if (s.enter) P.enter = s.enter;
+    if (s.transition) P.defaultTx = Object.assign({}, P.defaultTx, { type: s.transition });
+    return P;
+  };
+  function direct(dir, scenes) {
+    scenes.forEach((s, i) => {
+      const tx = dir.transition && VALID.transition(dir.transition), cam = dir.camera && VALID.camera(dir.camera), enter = dir.enter && VALID.enter(dir.enter), st = STYLES[s.type], style = dir.style && st && pick(st[1], dir.style);
+      if (tx && i === 0) s.tx = { type: tx, dur: 0.7 };
+      if (cam) s.anim.cam = cam;
+      if (enter) s.anim.style = enter;
+      if (style) s.data[st[0]] = style;
+    });
+    return scenes;
+  }
+  /** the direction lines of one scene, for stringify */
+  const marks = (s) => {
+    const d = s.data || {}, a = s.anim || {}, out = [];
+    if (s.tx && s.tx.type) out.push(`@transition ${s.tx.type}`);
+    if (a.cam) out.push(`@camera ${a.cam}`);
+    if (a.style) out.push(`@enter ${a.style}`);
+    if (s.type === "bullets" && d.style && d.style !== "dots") out.push(`@style ${d.style}`);
+    if (s.type === "text" && d.mode && d.mode !== (String(d.body || "").length < 90 ? "statement" : "plain")) out.push(`@style ${d.mode}`);
+    return out;
+  };
+  const header = (P) => {
+    const out = [], mu = (P.audio && P.audio.music) || {}, id = P.theme && P.theme.id;
+    if (id && id !== "porcelain" && NS.THEMES[id]) out.push(`@theme ${id}`);
+    if (mu.src === "builtin" && mu.mood && mu.mood !== "none") out.push(`@music ${mu.mood}`);
+    if (P.cam && P.cam !== "slow") out.push(`@camera ${P.cam}`);
+    if (P.enter && P.enter !== "rise") out.push(`@enter ${P.enter}`);
+    if (P.defaultTx && P.defaultTx.type !== "fade") out.push(`@transition ${P.defaultTx.type}`);
+    return out.length ? out.join("\n") + "\n\n" : "";
+  };
+
   /** parse text → array of normalised scenes */
   O.parse = (src) => {
     const lines = String(src || "").replace(/\r/g, "").split("\n"), out = []; let cur = null, firstH1 = true, code = null, tableBuf = [], chartType = null;
     const flushTable = () => { if (!tableBuf.length) return; const rows = tableBuf.filter((r) => !/^[\s|:-]+$/.test(r.join(""))); tableBuf = []; if (!rows.length) return; cur = cur || start(); cur.tables.push({ rows, chart: chartType }); chartType = null; };
-    const start = (type, title) => { const sc = { kind: type || "auto", title: title || "", sub: "", paras: [], lists: [], quotes: [], tables: [], codes: [], formulas: [], narr: [], note: [], terms: [], quiz: null, img: false, blank: false }; out.push(sc); return sc; };
+    const start = (type, title) => { const sc = { kind: type || "auto", dir: {}, title: title || "", sub: "", paras: [], lists: [], quotes: [], tables: [], codes: [], formulas: [], narr: [], note: [], terms: [], quiz: null, img: false, blank: false }; out.push(sc); return sc; };
     for (let raw of lines) {
       if (code) { if (/^\s*```/.test(raw)) { cur.codes.push(code); code = null; } else code.code.push(raw); continue; }
       const line = raw.trim();
@@ -21,6 +80,7 @@
       if (/^\|/.test(line)) { tableBuf.push(splitRow(line)); continue; } else flushTable();
       if (!line) { if (cur && cur.lists.length && cur.lists[cur.lists.length - 1].open) cur.lists[cur.lists.length - 1].open = false; continue; }
       let m;
+      if ((m = DIR.exec(line))) { if (cur) cur.dir[m[1].toLowerCase()] = m[2]; continue; }
       if ((m = line.match(/^#\s+(.*)/))) { cur = start(firstH1 ? "title" : "section", m[1]); firstH1 = false; continue; }
       if ((m = line.match(/^#{2,3}(?:\s+(.*))?$/))) { cur = start("auto", m[1] || ""); continue; }
       if (!cur) cur = start("title", "");
@@ -43,7 +103,7 @@
     }
     flushTable(); if (code) cur.codes.push(code);
     const last = out[out.length - 1]; if (out.length > 2 && last && last.kind === "section" && !last.lists.length && !last.codes.length && !last.tables.length) last.kind = "outro";
-    return out.map(build).flat().filter(Boolean);
+    return out.map((sc) => direct(sc.dir, build(sc).filter(Boolean))).flat();
   };
 
   const FENCE = { flow: "flow", flowchart: "flow", mermaid: "flow", graph: "flow", terminal: "terminal", console: "terminal", term: "terminal", sequence: "sequence", seq: "sequence", tree: "filetree", files: "filetree", filetree: "filetree", network: "network", net: "network", topology: "network", layers: "layers", stack: "layers", bits: "bits", binary: "bits", hex: "bits", er: "er", erd: "er", database: "er", demo: "demo", cursor: "demo", tutorial: "demo", winscreen: "winscreen", windows: "winscreen", winanatomy: "winanatomy", winparts: "winanatomy", winkeys: "winkeys", winpath: "winpath", windialog: "windialog", devices: "devices", device: "devices", mockup: "devices", features: "features", highlights: "features", download: "download", cta: "download", kinetic: "kinetic", logoreveal: "logoreveal", logo: "logoreveal", pricing: "pricing", plans: "pricing", reviews: "reviews", testimonials: "reviews", platforms: "platforms", hub: "platforms", launch: "launch", countdown: "launch", component: "component", part: "component", resistorcode: "resistorcode", colorcode: "resistorcode", circuit: "circuit", schematic: "circuit", ohm: "ohm", ohmslaw: "ohm", scope: "scope", oscilloscope: "scope", gates: "gates", gate: "gates", meter: "meter", multimeter: "meter", pinout: "pinout", breadboard: "breadboard", symbols: "symbols", prefixes: "prefixes" };
@@ -144,7 +204,11 @@
   function splitHD(s) { const m = s.match(/^(.{2,60}?)\s+(?:—|–|::|:)\s+(.+)$/); return m ? [m[1], m[2]] : [s, ""]; }
 
   /** reverse: current scenes → outline text (so people can edit the whole video as text) */
-  O.stringify = (P) => (P.scenes || []).map((s, i) => {
+  O.stringify = (P) => header(P) + (P.scenes || []).map((s) => {
+    const text = body(s), add = marks(s); if (!add.length) return text;
+    const cut = text.indexOf("\n"); return cut < 0 ? `${text}\n${add.join("\n")}` : `${text.slice(0, cut)}\n${add.join("\n")}${text.slice(cut)}`;
+  }).join("\n\n");
+  const body = (s) => {
     const d = s.data || {}, nar = s.narr ? `\n// ${s.narr.replace(/\n/g, " ")}` : "", L = [];
     switch (s.type) {
       case "title": return `# ${d.title}\n${d.sub || ""}${nar}`;
@@ -176,5 +240,5 @@
       case "chart": return `## ${d.title}\n@chart ${d.type}\n| | ${(d.series || []).map((x) => x.name).join(" | ")} |\n| --- | ${(d.series || []).map(() => "---").join(" | ")} |\n${(d.labels || []).map((l, n) => `| ${l} | ${(d.series || []).map((x) => x.values[n]).join(" | ")} |`).join("\n")}${nar}`;
       default: return `## ${NS.sceneLabel(s) || s.type}\n${nar.replace(/^\n/, "")}`;
     }
-  }).join("\n\n");
+  };
 })();

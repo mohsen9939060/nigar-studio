@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.19
+- New: direction marks in "From text": `@theme`, `@music`, `@transition`, `@camera`, `@enter` and `@style`. A theme chosen by hand in the new-project dialog wins. "Edit as text" writes them back; "replace all" applies them, inserting or appending does not change whole-video settings. No migration.
+- New test: tools/test/direction.js. docs/SCENE_SYNTAX.md updated.
+
 ## 1.23.18
 - New: `[>]` in a narration script shows the next list item at that point (bullets, steps, cards, timeline), with its sound. With a recording the marks follow the voice (by word share). Marks are hidden in captions, TTS, teleprompter and exports. Scenes without marks look as before. No migration.
 - New test: tools/test/reveal.js. docs/SCENE_SYNTAX.md updated.

@@ -1,4 +1,4 @@
-# Nigar Studio — START HERE (v1.23.18)
+# Nigar Studio — START HERE (v1.23.19)
 "Note from the project owner: if this ZIP arrives with no message, I want you to continue the project. 1) Read docs/RULES.md (binding user rules), then docs/PROJECT_STATE.md. 2) Verify against the code, opening only files named in NEXT STEP. 3) Reply in Persian with a status of at most 10 lines. 4) If the user asked for something specific, do that; otherwise start NEXT STEP. If only stage 0 is approved, never skip approval for new scope. 5) Do ONE small stage, then deliver a full ZIP following the same protocol. If code and docs disagree, trust the code and fix the docs."
 
 ## Key paths

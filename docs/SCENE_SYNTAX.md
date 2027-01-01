@@ -29,7 +29,7 @@ Give this whole file to Claude in a new chat, then ask, for example:
 - Start with one `#` title, use `#` for chapters, `##` for ordinary scenes, and end with a `#` closing heading
   that has no list, code or table.
 - Give every scene narration. Keep on-screen text short: at most 6 list items, about 12 words each.
-- Images, video, screenshots, voice files, theme, frame size and music cannot be set from text.
+- Images, video, screenshots, voice files and frame size cannot be set from text.
 
 ## Making the video worth watching
 The marks below say how to write. These rules say what makes a viewer stay and remember.
@@ -151,6 +151,42 @@ Rules that matter:
 - Two or more plain lines shaped `Name: text` (at most two names) become a chat. Avoid a colon near the start
   of an ordinary sentence.
 - A scene with both a paragraph and a list becomes two scenes, and the narration goes to the list.
+
+## Direction marks
+A line `@name value`. Before the first `#` heading it sets the whole video; under a heading, only that scene.
+
+| Mark | Values | Where |
+|---|---|---|
+| `@theme` | light: porcelain parchment mint rose sun sky ink notebook tile; dark: midnight obsidian ember neon ocean forest chalkboard blueprint slate | whole video |
+| `@music` | none calm inspire tech epic warm lofi oriental promo neon cinema sunny | whole video |
+| `@transition` | cut fade slideL slideR slideU slideD wipe zoom circle split blinds flash | video or scene |
+| `@camera` | none slow push drift | video or scene |
+| `@enter` | rise fade pop slide zoom drop none | video or scene |
+| `@style` | bullets: dots numbers check cards; text: plain statement callout | scene |
+
+Use them sparingly: one theme and one calm music for the whole video, a special `@transition` only where a new
+chapter starts, `@camera push` only on the one or two key moments.
+
+````nigar types=title,bullets,outro
+@theme midnight
+@music calm
+@camera slow
+
+# Why Linux
+// One system runs most of the servers you use every day.
+
+## Three reasons
+@style cards
+@transition zoom
+@camera push
+- Free
+- Stable
+- Secure
+// [>] It costs nothing. [>] It runs for months. [>] And it is hard to break.
+
+# Your turn
+// Try it this week.
+````
 
 ## Basic and teaching scenes
 A title, a text scene, bullets and a closing scene:
