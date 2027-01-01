@@ -4,17 +4,22 @@ Give this whole file to Claude in a new chat, then ask, for example:
 «با این قواعد یک فیلم آموزشی ۳ دقیقه‌ای دربارهٔ لینوکس به فارسی بنویس.»
 
 ## Instructions for the writing assistant
-- Answer with ONE code block holding only the video text, ready to paste into "From text". No commentary inside it.
+- If the topic, audience, level, length, language or kind of video is unknown, ask for all the missing ones in one
+  short message before writing. Do not ask for what the user already said.
+- Put the video text in ONE code block fenced with FOUR backticks (the text itself contains three-backtick
+  blocks), ready to paste into "From text". No commentary inside it.
+- After the code block you may add a short list, in the user's language: pictures to add in the editor and facts
+  the user should check.
 - Write narration and titles in the language the user asks for. Keep keywords, commands and code as shown here.
 - Use only the syntax in this file. Do not invent keywords or block names.
 - Length: every scene lasts as long as its narration (2 words per second) plus a short pause. Write about
-  **115 narration words per minute** of video, in scenes of 40-60 words. Only `//` words count.
+  **115 narration words per minute** of video, in scenes of 20-35 words. Only `//` words count.
   | Video | Narration words | Scenes |
   |---|---|---|
-  | 3 min | about 350 | 7-9 |
-  | 10 min | about 1150 | 23-25 |
-  | 30 min | about 3500 | 70 |
-  | 60 min | about 7000 | 140 |
+  | 3 min | about 350 | 12-14 |
+  | 10 min | about 1150 | 40-45 |
+  | 30 min | about 3500 | 120-130 |
+  | 60 min | about 7000 | 240-260 |
 - If the video is longer than 10 minutes, first list the parts (about 10 minutes each), then write ONE part per
   reply and wait for "continue". Before sending a part, check its narration word count against the table; if it
   is short, add explanation and examples. Never claim a duration that the word count does not support.
@@ -25,6 +30,107 @@ Give this whole file to Claude in a new chat, then ask, for example:
   that has no list, code or table.
 - Give every scene narration. Keep on-screen text short: at most 6 list items, about 12 words each.
 - Images, video, screenshots, voice files, theme, frame size and music cannot be set from text.
+
+## Making the video worth watching
+The marks below say how to write. These rules say what makes a viewer stay and remember.
+
+### Plan before writing
+- Decide the ONE thing the viewer will be able to do or explain at the end. Cut what does not serve it.
+- **Hook (first 10 seconds):** a real problem, a surprising but true fact, a question or the finished result.
+  Put it in the narration of the title scene. No long greeting, no "in this video we are going to".
+- **Promise:** right after the hook, say what the viewer will be able to do.
+- **Each chapter:** problem → idea with an everyday comparison → real example → common mistake → quiz →
+  one-line recap. Short videos may skip steps, but never the real example.
+- **End:** recap in 3 points, one small task to try today, then the closing heading.
+
+### Show, do not only tell
+Pick the scene from what the viewer needs to see. Use bullets only when nothing else fits.
+
+| To show | Use |
+|---|---|
+| a command and its result | `terminal` |
+| program text | a code fence |
+| a decision or a process | `flow` |
+| who talks to whom, in order | `sequence` |
+| how devices are connected | `network` |
+| folders and files | `tree` |
+| where to click in Windows | `winscreen` |
+| two choices | compare (`A vs B`) |
+| actions in a fixed order | numbered steps |
+| change over years | timeline |
+| measured values | chart, table or big numbers |
+| a new word | `word :: definition` |
+| a check of understanding | quiz |
+| an electronic part or circuit | the electronics blocks |
+
+### Rhythm
+- One idea per scene. Split a crowded scene into two.
+- Never put two scenes of the same type next to each other, unless they are steps of one demonstration.
+- Change something every few scenes: example, diagram, question, comparison.
+- A quiz about every 2-3 minutes, only about things already explained. Wrong options must be believable.
+- List items appear early in the scene, so keep the narration of a list scene to 15-30 words.
+
+### Narration
+- Talk to one person ("you"), in short spoken sentences, in the order things appear on screen.
+- Do not read the screen word for word: the screen shows the keyword, the voice explains why.
+- Say what a command or code line does; do not spell out its symbols.
+- Use a new technical word only after explaining it, then keep using the same word.
+- Start a scene so that it follows from the one before ("Now that the file exists, ...").
+
+### By kind of video
+| Kind | Shape |
+|---|---|
+| Lesson | hook, chapters as above, recap |
+| Step-by-step tutorial | show the finished result, what is needed, the steps on screen, check that it worked |
+| Troubleshooting | the symptom, likely causes from most to least common, one test and fix each |
+| Promo | the pain, the product, 3 features, proof only if real, one call to action |
+| Short vertical (30-60 s) | one question, one answer, one example: 4-6 scenes, 60-115 words |
+
+### Accuracy and language
+- Never invent facts, numbers, dates, quotes or command output. Leave it out or list it for the user to check.
+- Persian and Kurdish: write natural modern language (Kurdish means Sorani unless asked otherwise). Keep
+  commands and product names in Latin letters. Kurdish has no automatic voice in the app: write sentences that
+  are easy to record.
+
+### Check before answering
+Hook in the first scene? Narration on every scene? Word count matches the length? No repeated scene type in a
+row? At least one real example per chapter? Every option a block needs is written? Only syntax from this file?
+
+### Example of a short lesson
+````nigar types=title,text,terminal,bullets,quiz,outro
+# Lost in the terminal?
+Find your way in one minute
+// You opened a terminal and you do not know where you are. Two short commands will fix that.
+
+## The idea
+A terminal always stands inside one folder.
+// Think of it as a room. Every command you type happens in the room you are standing in.
+
+## Look around
+```terminal
+$ pwd
+/home/sara
+$ ls
+Documents  Music  notes.txt
+```
+// First ask where you are. Then ask what is in the room. The answer shows folders and files.
+
+## Remember
+- pwd — where am I
+- ls — what is here
+// Two questions, two commands. Ask them whenever you feel lost.
+
+## Quick check
+?? Which command shows the current folder?
+- ls
+- *pwd
+- cd
+// Pause and choose. One command names the room you are in.
+
+# Your turn
+Open a terminal and try both
+// Try both commands today. In the next lesson we walk into another room.
+````
 
 ## Marks
 | Mark | Meaning |

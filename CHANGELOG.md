@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.17
+- Docs only: docs/SCENE_SYNTAX.md now tells the writing assistant how to make an engaging lesson (plan, hook, scene choice, rhythm, narration, video kinds, final check), asks it to fence the answer with four backticks, and uses shorter scenes (20-35 narration words).
+
 ## 1.23.16
 - Fixed: on the voice recording screen a long narration script pushed the record buttons off screen, so only scenes with a short script could be recorded. Now only the script scrolls and the preview shrinks to fit. No migration.
 - New test: tools/test/narrate_ui.js (real browser).

@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.16: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.17: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -56,6 +56,10 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 25 docs/SCENE_SYNTAX.md part 1 + scene_syntax test + binding "From text" rule (v1.23.13)
 ✅ 26 SCENE_SYNTAX.md complete (v1.23.14)
 ✅ 27 Bug: record buttons off screen with a long narration script (v1.23.16)
+✅ 30 SCENE_SYNTAX.md: storytelling and teaching rules (v1.23.17, owner approved; docs only)
+⏳ 31 reveal on-screen items in step with the narration
+⏳ 32 direction marks in text (theme, music, transition, camera, scene style)
+⏳ 33 text form for mindmap and verse; a description inside [[image]]
 ⏳ 28 limit /api/backup/ to this machine (R1); 29 final Manual review
 
 ## 5. Open bugs / risks
@@ -66,6 +70,10 @@ B6 (open, also in 1.23.15): live_ui 'Project length = video length' gives 30.2 s
 - R11 A new asset field needs its key in bundle.ASSET_KEYS (test_asset_keys_cover_the_engine_fields).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+## Verification (stage 30)
+Passed: manage.py test (57); ci.sh 30/31, only live_ui fails (B6, already open); scene_syntax (new example parses).
+UNVERIFIED: a video text written by a fresh chat with the new rules; GitHub Actions.
+
 ## Verification (stage 27)
 Reproduced, then fixed, with the owner's 29-scene Kurdish text in headless Chromium (1366x657, 1920x950,
 390x740, vertical video). UNVERIFIED: real microphone, Firefox, a phone.
@@ -104,46 +112,16 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 28 (v1.23.17, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
-Files: studio/views.py, studio/middleware.py, config/settings.py, studio/tests.py. Check the current
-behaviour first. No UI change for local use.
-Done when: tests show local requests work and a remote address gets 403.
+Stage 31 (v1.23.18): show list items in step with the narration (today bulletTiming shows them at most 2.2 s apart,
+whatever the narration length). First propose the design to the owner: automatic spreading and/or a mark in the text.
+Files: studio/static/studio/js/engine/{scenes_base,timeline,outline}.js, docs/SCENE_SYNTAX.md, tools/test/.
+Done when: old projects look as before unless the owner approves otherwise, and a test covers the timing.
+Security stage 28 (R1, see section 5) is still open; the owner may choose to do it first.
 Verified in stage 26: scene_syntax (53 documented, 9 without text form), all 64 example scenes rendered in
 Node, ci.sh (31/31), manage.py test (57).
 UNVERIFIED: a full text written by a fresh chat from the guide; manual browser use; GitHub Actions.
 ## 8. CHANGELOG
 - v1.10.x: see CHANGELOG.md.
-- v1.11.0 (stage 3): GitHub Actions, ci.sh, public-repository hardening.
-- v1.12.0 (stage 4a): full backup/restore API, 29 Django tests.
-- v1.12.1: fixed B5 (asset content-type allow-list), 30 Django tests.
-- v1.13.0 (stage 4b): backup/restore UI on the home page, backup_ui test.
-- v1.14.0 (stage 5): error log, diagnostics page, 33 Django tests.
-- v1.15.0 (stage 6): hardened setup/run scripts, tools/env_setup.py.
-- v1.16.0 (stage 7): single engine manifest.
-- v1.17.0 (stage 8, batch 1): English-only comments in Python files.
-- v1.18.0 (stage 8, batch 2): English-only comments everywhere.
-- v1.19.0 (stage 9a): accessibility of the home page and dialogs, a11y_ui test.
-- v1.20.0 (stage 9b): editor accessibility, overflow fix, editor_a11y test.
-- v1.21.0 (stage 9c): design tokens, 5 UI themes, theme_contrast test.
-- v1.21.1: added LICENSE (GPL-3.0-or-later).
-- v1.21.2: copyright holder added to README.
-- v1.21.3 (stage 10): docs only, stale risk R2 removed.
-- v1.22.0 (stage 11): windows-setup CI job.
-- v1.22.1: fixed pruning of auto versions with identical timestamps, 39 Django tests.
-- v1.23.0 (stage 12): protected deletion of used assets, 40 Django tests.
-- v1.23.1 (stage 13): all-or-nothing .nigar import, 42 Django tests.
-- v1.23.2 (stage 14): non-finite .nigar numbers rejected, 43 Django tests.
-- v1.23.3 (stage 15): non-finite numbers handled on upload and save, 45 Django tests.
-- v1.23.4 (stage 16): backup/restore handle stored NaN/Infinity, 47 Django tests.
-- v1.23.5 (stage 17): old NaN/Infinity rows readable again, 48 Django tests.
-- v1.23.6 (stage 18): nesting depth limit, 50 Django tests.
-- v1.23.7 (stage 19): deep old rows restore and stay protected, 52 Django tests.
-- v1.23.8 (stage 20): scene-type count on the home page taken from the engine.
-- v1.23.9 (stage 21): full scene list in the guide, drift checked by check_catalog.
-- v1.23.10 (stage 22): comment-language check, docs only.
-- v1.23.11 (stage 23): check_comments in CI, requirements.txt comments translated.
-- v1.23.12 (stage 24): asset2/bgAsset fix, cleanup_media, 57 Django tests.
-- v1.23.13 (stage 25): SCENE_SYNTAX.md part 1, scene_syntax test.
-- v1.23.14 (stage 26): SCENE_SYNTAX.md part 2.
-- v1.23.15: rule: SCENE_SYNTAX.md is updated automatically (docs only).
+- v1.11.0 to v1.23.15 (stages 3-26): see CHANGELOG.md.
 - v1.23.16 (stage 27): teleprompter layout fix, narrate_ui test.
+- v1.23.17 (stage 30): storytelling rules in SCENE_SYNTAX.md (docs only).
