@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.0
+- Editor accessibility: Space/Enter work on focused controls; panel headers, media items and timeline blocks are keyboard operable; field labels, toggle states, seek bar and zoom slider are named; focus survives re-renders; 44px targets on touch/narrow screens.
+- Fixed horizontal page overflow of the editor (1280px and 360px).
+
 ## 1.19.0
 - Accessibility (home page): dialogs trap focus and are named by their title; destructive confirms focus Cancel; menus work by keyboard; Import .nigar is reachable by keyboard; search/sort/select fields are labelled; focus survives redraws; 44px targets; darker light-mode primary colour (contrast).
 - New test: a11y_ui.

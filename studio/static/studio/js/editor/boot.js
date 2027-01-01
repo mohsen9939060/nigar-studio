@@ -15,11 +15,11 @@
     title.addEventListener("blur", () => { document.title = (S.P.title || "") + " — " + t("app_name"); });
   }
   function transport(host) {
-    const play = h("button", { class: "btn btn-primary btn-icon", tip: "play", onclick: () => Z.toggle() }), time = h("span", { class: "time" }), fill = h("div", { class: "fill" }), knob = h("div", { class: "knob" }), scrub = h("div", { class: "scrub" }, h("div", { class: "bar" }), fill, knob);
+    const play = h("button", { class: "btn btn-primary btn-icon", tip: "play", onclick: () => Z.toggle() }), time = h("span", { class: "time" }), fill = h("div", { class: "fill" }), knob = h("div", { class: "knob" }), scrub = h("div", { class: "scrub", tabindex: 0, role: "slider", "data-i18n-label": "seek", "aria-label": t("seek"), "aria-valuemin": 0, "aria-valuemax": 100 }, h("div", { class: "bar" }), fill, knob);
     const loop = h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "loop_scene", onclick: () => { Z.loopScene = !Z.loopScene; loop.classList.toggle("on", Z.loopScene); } }, "⟲"), mute = h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "mute", onclick: () => Z.toggleMute() }, "🔊"); Z.toggleMute = () => { Z.muted = !Z.muted; mute.textContent = Z.muted ? "🔇" : "🔊"; if (Z.playing) { Z.pause(); Z.play(); } };
     const guides = h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "guides", onclick: (e) => NS.menu(e.currentTarget, [["", "guides_off"], ["safe", "guides_safe"], ["social", "guides_social"]].map(([v, l]) => ({ label: t(l), onclick: () => Z.setGuides(v || null) }))) }, "▦");
     const ico = () => play.replaceChildren(NS.icon(Z.playing ? "pause" : "play", 20));
-    const upd = () => { const T = S.C.total, p = T ? Z.t / T : 0; fill.style.width = p * 100 + "%"; knob.style.left = p * 100 + "%"; time.textContent = NS.fmtTime(Z.t) + " / " + NS.fmtTime(T); }; const ticks = () => { scrub.querySelectorAll(".tick").forEach((x) => x.remove()); S.C.items.forEach((it) => { if (it.i) scrub.append(h("i", { class: "tick", style: { left: (it.start / S.C.total) * 100 + "%" } })); }); };
+    const upd = () => { const T = S.C.total, p = T ? Z.t / T : 0; fill.style.width = p * 100 + "%"; knob.style.left = p * 100 + "%"; scrub.setAttribute("aria-valuenow", Math.round(p * 100)); time.textContent = NS.fmtTime(Z.t) + " / " + NS.fmtTime(T); }; const ticks = () => { scrub.querySelectorAll(".tick").forEach((x) => x.remove()); S.C.items.forEach((it) => { if (it.i) scrub.append(h("i", { class: "tick", style: { left: (it.start / S.C.total) * 100 + "%" } })); }); };
     const seekFrom = (e) => { const r = scrub.getBoundingClientRect(); Z.seek(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * S.C.total); };
     scrub.addEventListener("pointerdown", (e) => { scrub.setPointerCapture(e.pointerId); seekFrom(e); const mv = (ev) => seekFrom(ev), up = () => { scrub.removeEventListener("pointermove", mv); scrub.removeEventListener("pointerup", up); }; scrub.addEventListener("pointermove", mv); scrub.addEventListener("pointerup", up); });
     Z.on("time", upd); Z.on("state", ico); S.on("change", () => { ticks(); upd(); }); ico(); ticks(); upd();
@@ -27,6 +27,7 @@
   }
   function keys() {
     addEventListener("keydown", (e) => {
+      if (e.defaultPrevented || ((e.key === " " || e.key === "Enter") && e.target.matches && e.target.matches("button, a[href]") && NS.kbFocus(e.target))) return;
       const tag = (e.target.tagName || "").toUpperCase(), typing = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable, mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
       if (document.querySelector(".veil,.full")) { if (mod && k === "k" && !document.querySelector(".full")) e.preventDefault(); return; }
       if (mod && k === "z") { if (typing && tag !== "BODY") { /* native undo inside fields is fine, but project undo wins when the field is untouched */ } e.preventDefault(); e.shiftKey ? S.doRedo() : S.doUndo(); return; } if (mod && k === "y") { e.preventDefault(); S.doRedo(); return; }

@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "studio" / "static" / "studio" / "fonts"
-VERSION = "1.19.0"
+VERSION = "1.20.0"
 LANGS = ["fa", "ku", "en"]
 
 

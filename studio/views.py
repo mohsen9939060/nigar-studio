@@ -76,7 +76,7 @@ def home(request):
     return render(request, "studio/home.html", {"engine_js": engine_scripts("home")})
 
 
-EDITOR_JS = ["store", "stage", "form", "inspector", "scenelist", "timeline_ui", "canvasedit", "dialogs", "present", "narrate", "boot"]
+EDITOR_JS = ["a11y", "store", "stage", "form", "inspector", "scenelist", "timeline_ui", "canvasedit", "dialogs", "present", "narrate", "boot"]
 
 
 def editor(request, pk):

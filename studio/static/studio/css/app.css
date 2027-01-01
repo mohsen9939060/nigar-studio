@@ -168,3 +168,14 @@ body.ed-body { height: 100vh; overflow: hidden; display: flex; flex-direction: c
 .pj .cover:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; border-radius: var(--r3); }
 .home .btn, .home .input, .home .select, .home .seg button, .home .tabs button, .home .menu button { min-height: 44px; }
 .home .btn-icon, .home .btn-icon.btn-sm, .home .pj .star { min-width: 44px; min-height: 44px; }
+
+/* Editor accessibility: visible focus on switches; 44px targets on touch and narrow screens (desktop stays dense). */
+.switch input:focus-visible + i { outline: 2px solid var(--primary); outline-offset: 2px; }
+.sc:focus-visible, .gh:focus-visible { outline: 3px solid var(--primary); outline-offset: -3px; }
+@media (pointer: coarse), (max-width: 900px) {
+  body:not(.home) .btn, body:not(.home) .seg button, body:not(.home) .insp-tabs button, body:not(.home) .menu button { min-height: 44px; }
+  body:not(.home) .btn-icon, body:not(.home) .btn-icon.btn-sm, body:not(.home) .sw { min-width: 44px; min-height: 44px; }
+}
+/* Narrow editor: let toolbars wrap instead of widening the page. */
+.ed-top { overflow-x: auto; overflow-y: hidden; min-width: 0; } .ed-top > * { flex-shrink: 0; }
+@media (max-width: 900px) { .transport { flex-wrap: wrap; } }

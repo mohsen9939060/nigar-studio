@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.19.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.20.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -36,7 +36,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 7  Single engine manifest (studio/engine_manifest.json, v1.16.0)
 ✅ 8  Translate non-English comments (v1.17.0, v1.18.0)
 ✅ 9a Accessibility of the home page and dialogs (v1.19.0)
-⏳ 9b Accessibility of the editor (needs approval)
+✅ 9b Accessibility of the editor (v1.20.0)
 ⏳ 9c Design tokens + 5 UI themes (needs approval)
 
 ## 5. Open bugs / risks
@@ -52,6 +52,13 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+
+## Verification (stage 9b)
+Passed: manage.py test (38); ci.sh (29/29 incl. editor_a11y); headless Chromium 1280px and 360px: no horizontal
+scroll, no script errors, Space presses a focused button.
+UNVERIFIED: screen reader, full manual keyboard pass, media picker and dialogs of the editor in a real browser.
+Deferred: off-screen drawers (narrow widths) stay in the Tab order; canvas elements cannot be selected by
+keyboard; desktop controls stay under 44px (dense layout, 44px only for touch/narrow).
 
 ## Verification (stage 9a)
 Passed: manage.py test (38); ci.sh (27/27 incl. a11y_ui); headless Chromium 360px, fa and en, home page and
@@ -100,11 +107,11 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
 3. "5 themes" for the UI only (keeping 18 video themes)?
 
-## 7. NEXT STEP (needs "ok")
-Stage 9b (v1.20.0): accessibility of the editor.
-Files: templates/studio/editor.html, js/editor/*.js, css/app.css, tools/test.
-Tasks: audit first (keyboard only, labels of icon buttons, focus kept across redraws, 44px), then fix findings.
-Done when: ci.sh and manage.py test are green and each finding is listed as fixed or deferred.
+## 7. NEXT STEP (needs "ok" and an answer to open question 3)
+Stage 9c (v1.21.0): central design tokens (hsl) and 5 UI themes (3 light, 1 dark grey, 1 free choice).
+Files: css/app.css (move colours to css/tokens.css), js/common.js, templates/studio/base.html, views/context
+that reads ns_theme. Video themes (18) stay unchanged.
+Done when: ci.sh and manage.py test are green, every theme passes 4.5:1 text contrast, "auto" still works.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -119,3 +126,4 @@ Done when: ci.sh and manage.py test are green and each finding is listed as fixe
 - v1.17.0 (stage 8, batch 1): English-only comments in Python files.
 - v1.18.0 (stage 8, batch 2): English-only comments everywhere.
 - v1.19.0 (stage 9a): accessibility of the home page and dialogs, a11y_ui test.
+- v1.20.0 (stage 9b): editor accessibility, overflow fix, editor_a11y test.
