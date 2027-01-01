@@ -82,6 +82,20 @@ class AssetAPI(TestCase):
         self.assertEqual(f["Content-Type"], "image/png")
         self.assertTrue(js(self.client.delete(f"/api/assets/{a['id']}/"))["ok"])
 
+    def test_delete_of_a_used_asset_needs_force(self):
+        a = js(self.up(w="1", h="1"))
+        url = f"/api/assets/{a['id']}/"
+        used = json.dumps({"scenes": [{"data": {"img": {"asset": a["id"]}}}]})
+        p = Project.objects.create(title="uses it", data=used)
+        old = Project.objects.create(title="used it before", data='{"scenes":[]}')
+        ProjectVersion.objects.create(project=old, data=used)
+        r = self.client.delete(url)
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual((js(r)["projects"], js(r)["history"]), ([p.title], [old.title]))
+        self.assertTrue(Asset.objects.filter(pk=a["id"]).exists())
+        self.assertEqual(self.client.delete(url + "?force=1").status_code, 200)
+        self.assertFalse(Asset.objects.filter(pk=a["id"]).exists())
+
     def test_rejects_wrong_type(self):
         self.assertEqual(self.up(name="x.exe", data=b"MZ", mime="application/x-msdownload").status_code, 415)
         self.assertEqual(self.up(kind="nonsense").status_code, 400)

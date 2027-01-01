@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.22.1: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -39,14 +39,15 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 9b Accessibility of the editor (v1.20.0)
 ✅ 9c Design tokens + 5 UI themes (v1.21.0)
 ✅ 10 Checked risk R2: already fixed in stage 6, removed (v1.21.3, docs only)
-🔄 11 Windows check of setup.bat in GitHub Actions (v1.22.0): waiting for a green run
+✅ 11 Windows check of setup.bat in GitHub Actions: green run confirmed by the owner (v1.22.1)
+✅ 12 Risk R4: used assets are protected from deletion (v1.23.0)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
 - R1 DJANGO_DEBUG defaults to 1; login off by default, so anyone who reaches the server can download all data
   through /api/backup/. Never expose as-is to a network.
 - R3 .nigar is per project only; version history and unused assets are not included.
-- R4 Deleting an asset does not check whether projects use it; deleting a project keeps its files.
+- R4 Deleting a project keeps its files (asset deletion is now protected).
 - R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
 - R6 home.html fallback text says "23 scene types" (i18n may override; UNVERIFIED).
 - R7 A bundle import that fails halfway keeps the assets already stored (orphans; deduplicated by hash on retry).
@@ -114,11 +115,12 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
-## 7. NEXT STEP
-Stage 11, finish: the owner pushes v1.22.1 and reports the windows-setup job. Green: mark stage 11 done and
-move setup.bat out of UNVERIFIED (run.bat stays UNVERIFIED). Red: fix the root cause from the job log.
-First run (v1.22.0): django and javascript green; windows-setup failed only in manage.py test (1 of 38,
-version pruning with tied timestamps). Fixed in v1.22.1 and reproduced on Linux with a frozen clock.
+## 7. NEXT STEP (needs "ok")
+Stage 13 (v1.23.1): risk R7: a .nigar import that fails halfway keeps the files already stored.
+Files: studio/services/bundle.py, studio/tests.py (follow the cleanup that services/backup.py already does).
+Done when: a test makes an import fail halfway and no new asset row or file remains.
+Verified in stage 12: manage.py test (40); headless Chromium: delete of a used file asks twice and names the
+project. UNVERIFIED: windows job and full ci.sh on GitHub for v1.23.0; run.bat.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -140,3 +142,4 @@ version pruning with tied timestamps). Fixed in v1.22.1 and reproduced on Linux 
 - v1.21.3 (stage 10): docs only, stale risk R2 removed.
 - v1.22.0 (stage 11): windows-setup CI job.
 - v1.22.1: fixed pruning of auto versions with identical timestamps, 39 Django tests.
+- v1.23.0 (stage 12): protected deletion of used assets, 40 Django tests.

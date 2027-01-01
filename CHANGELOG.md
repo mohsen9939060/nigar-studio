@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.0
+- Deleting an uploaded file that a project (or its version history) uses now needs a second confirmation that names the projects. API: DELETE answers 409 unless `?force=1`.
+
 ## 1.22.1
 - Fixed: saves with identical timestamps (coarse clock, seen on Windows) could prune the wrong automatic version and list history out of order. The id now breaks ties. No migration.
 

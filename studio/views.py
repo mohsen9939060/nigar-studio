@@ -328,10 +328,32 @@ def asset_file(request, pk):
     return resp
 
 
+def _uses(text, asset_id):
+    try:
+        return '"asset"' in text and asset_id in bundlesvc.asset_ids(json.loads(text))
+    except (ValueError, RecursionError):
+        return False
+
+
+def _asset_users(asset_id):
+    """Titles of projects using the asset now, and of projects where only a saved version still does."""
+    current, history = [], []
+    for p in Project.objects.all().iterator():
+        if _uses(p.data, asset_id):
+            current.append(p.title or f"#{p.pk}")
+        elif any(_uses(v.data, asset_id) for v in p.versions.all().iterator()):
+            history.append(p.title or f"#{p.pk}")
+    return current, history
+
+
 @require_http_methods(["PATCH", "DELETE"])
 def api_asset(request, pk):
     a = get_object_or_404(Asset, pk=pk)
     if request.method == "DELETE":
+        if request.GET.get("force") != "1":
+            current, history = _asset_users(a.pk)
+            if current or history:
+                return JsonResponse({"error": "in_use", "projects": current, "history": history}, status=409)
         a.file.delete(save=False)
         a.delete()
         return JsonResponse({"ok": True})

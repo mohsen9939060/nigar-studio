@@ -159,9 +159,26 @@
   D.winLibrary = () => libraryDialog({ cats: NS.WIN_CATS, items: () => NS.WIN_LIBRARY, title: t("win_library"), help: t("win_library_help"), icon: "monitor", versions: true, scenes: (p, l, v) => NS.winScenes(p.id, l, v) });
 
   // ============================================================================ media library
+  /** deletes an unused file at once; a file that projects still use needs a second, explicit confirmation */
+  async function removeAsset(a) {
+    if (!(await NS.confirm(t("delete_asset_confirm", { name: a.name }), { danger: true, ok: t("delete") }))) return false;
+    const url = `/api/assets/${a.id}/`;
+    try {
+      await S.save(); // the server can only check what has been saved
+      try { await NS.api(url, { method: "DELETE" }); }
+      catch (e) {
+        if (e.code !== "in_use") throw e;
+        const line = (key, list) => (list.length ? t(key, { list: list.slice(0, 5).join("، ") + (list.length > 5 ? "…" : "") }) + " " : "");
+        const msg = line("asset_used", e.data.projects) + line("asset_used_history", e.data.history) + t("asset_force_warn");
+        if (!(await NS.confirm(msg, { danger: true, ok: t("delete_anyway") }))) return false;
+        await NS.api(url + "?force=1", { method: "DELETE" });
+      }
+    } catch (e) { NS.toast(NS.err(e), "err"); return false; }
+    return true;
+  }
   D.media = () => {
     const grid = h("div", { class: "assets" }), file = h("input", { type: "file", hidden: true, multiple: true, accept: "image/*,audio/*,video/mp4,video/webm,video/quicktime" });
-    const show = () => { const list = [...S.assets.values()].sort((a, b) => b.id - a.id); grid.replaceChildren(...(list.length ? list.map((a) => h("div", { class: "asset", style: { cursor: "default" } }, a.kind === "image" ? h("img", { src: a.url, loading: "lazy", alt: a.name }) : a.kind === "video" ? h("div", {}, h("video", { src: a.url + "#t=0.1", preload: "metadata", muted: true, playsinline: true, style: { width: "100%", height: "92px", objectFit: "cover", borderRadius: "6px", background: "#000" } }), h("div", { class: "tiny ltr" }, NS.fmtTime(a.dur || 0))) : h("div", {}, NS.icon("music", 28), h("div", { class: "tiny ltr" }, NS.fmtTime(a.dur || 0))), h("div", { class: "nm" }, a.name), h("button", { class: "btn btn-sm btn-icon btn-danger", style: { position: "absolute", top: "6px", insetInlineEnd: "6px" }, tip: "delete", onclick: async () => { if (await NS.confirm(t("delete_asset_confirm", { name: a.name }), { danger: true, ok: t("delete") })) { await NS.api(`/api/assets/${a.id}/`, { method: "DELETE" }); S.assets.delete(a.id); NS.img.forget(a.id); NS.audio.forget(a.id); NS.vid.forget(a.id); show(); } } }, NS.icon("trash", 14)))) : [h("p", { class: "muted", style: { gridColumn: "1/-1", textAlign: "center" } }, t("no_assets"))])); };
+    const show = () => { const list = [...S.assets.values()].sort((a, b) => b.id - a.id); grid.replaceChildren(...(list.length ? list.map((a) => h("div", { class: "asset", style: { cursor: "default" } }, a.kind === "image" ? h("img", { src: a.url, loading: "lazy", alt: a.name }) : a.kind === "video" ? h("div", {}, h("video", { src: a.url + "#t=0.1", preload: "metadata", muted: true, playsinline: true, style: { width: "100%", height: "92px", objectFit: "cover", borderRadius: "6px", background: "#000" } }), h("div", { class: "tiny ltr" }, NS.fmtTime(a.dur || 0))) : h("div", {}, NS.icon("music", 28), h("div", { class: "tiny ltr" }, NS.fmtTime(a.dur || 0))), h("div", { class: "nm" }, a.name), h("button", { class: "btn btn-sm btn-icon btn-danger", style: { position: "absolute", top: "6px", insetInlineEnd: "6px" }, tip: "delete", onclick: async () => { if (await removeAsset(a)) { S.assets.delete(a.id); NS.img.forget(a.id); NS.audio.forget(a.id); NS.vid.forget(a.id); show(); } } }, NS.icon("trash", 14)))) : [h("p", { class: "muted", style: { gridColumn: "1/-1", textAlign: "center" } }, t("no_assets"))])); };
     file.onchange = async () => { await NS.uploadFiles([...file.files].filter((f) => f.type.startsWith("image/")), "image"); await NS.uploadFiles([...file.files].filter((f) => f.type.startsWith("audio/")), "audio"); await NS.uploadFiles([...file.files].filter((f) => f.type.startsWith("video/")), "video"); show(); };
     NS.dialog({ title: t("media_library"), icon: "image", width: 780, body: h("div", {}, h("div", { class: "row", style: { marginBottom: "12px" } }, h("button", { class: "btn btn-primary btn-sm", onclick: () => file.click() }, NS.icon("upload", 14), t("upload")), file), grid), buttons: [{ label: t("close") }] }); show();
   };
