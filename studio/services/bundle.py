@@ -5,6 +5,7 @@ Lets you move a project between machines, back it up, or share it.
 import hashlib
 import io
 import json
+import math
 import mimetypes
 import zipfile
 import zlib
@@ -137,6 +138,9 @@ def store(raw, name, kind, mime, width=0, height=0, duration=0, source="upload",
     hit = Asset.objects.filter(sha256=sha, kind=kind).first()
     if hit:
         return hit
+    # NaN breaks the insert and Infinity would be stored, then make the asset list invalid JSON.
+    if not all(math.isfinite(float(v or 0)) for v in (width, height, duration)):
+        raise ValueError("not a nigar bundle")
     a = Asset(name=name, kind=kind, mime=safe_mime(kind, mime), size=len(raw), sha256=sha, source=source if source in ("upload", "mic", "tts") else "upload",
               width=max(0, int(width or 0)), height=max(0, int(height or 0)), duration=float(duration or 0))
     a.file.save(name or "file", ContentFile(raw), save=False)

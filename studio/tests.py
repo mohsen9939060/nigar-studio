@@ -371,6 +371,19 @@ class Hardening(TestCase):
         self.assertEqual(Asset.objects.get().pk, a.pk)
         self.assertTrue(a.file.storage.exists(a.file.name))
 
+    def test_non_finite_asset_numbers_are_rejected(self):
+        for field in ("duration", "width", "height"):
+            for value in (float("nan"), float("inf"), float("-inf"), "nan", "inf"):
+                with self.subTest(field=field, value=value):
+                    buf = io.BytesIO()
+                    with zipfile.ZipFile(buf, "w") as z:
+                        z.writestr("project.json", json.dumps({"magic": bundle.MAGIC, "data": {"scenes": []},
+                                                               "assets": [{"id": 1, "ext": "png", field: value}]}))
+                        z.writestr("assets/1.png", PNG + f"{field}{value}".encode())
+                    r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", buf.getvalue())})
+                    self.assertEqual(r.status_code, 400)
+                    self.assertEqual((Project.objects.count(), Asset.objects.count()), (0, 0))
+
     def test_malformed_bundles_are_rejected_not_500(self):
         good = {"magic": bundle.MAGIC, "data": {"scenes": []}}
         asset = [{"id": 1, "ext": "png", "width": [1]}]

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.2
+- Fixed: a `.nigar` file with NaN or Infinity as an image size or media duration is rejected with 400. Before, Infinity duration was stored and NaN answered 500. No migration.
+
 ## 1.23.1
 - Fixed: a `.nigar` import that failed halfway kept the files it had already stored. The import is now all or nothing. No migration.
 - Fixed: a huge image size in a crafted `.nigar` file answered 500 instead of 400.
