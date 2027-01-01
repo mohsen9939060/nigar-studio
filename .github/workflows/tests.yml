@@ -54,3 +54,37 @@ jobs:
           name: test-logs
           path: tools/test/logs/
           retention-days: 14
+
+  windows-setup:
+    runs-on: windows-2025
+    timeout-minutes: 15
+    env:
+      # setup.bat prefers the "py" launcher; make "py -3" pick the Python installed below.
+      PY_PYTHON3: "3.12"
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      # "< NUL" answers the final "pause".
+      - name: First run of setup.bat
+        run: call setup.bat < NUL
+      - name: .env has a generated key
+        run: |
+          if not exist .env exit /b 1
+          findstr /C:"change-me-to-a-long-random-string" .env >nul && exit /b 1
+          exit /b 0
+      - name: Second run keeps .env unchanged
+        run: |
+          copy /y .env env.first >nul || exit /b 1
+          call setup.bat < NUL || exit /b 1
+          fc /b .env env.first >nul || exit /b 1
+      - name: Django tests inside .venv
+        env:
+          PYTHONUTF8: "1"
+        run: .venv\Scripts\python.exe manage.py test -v 2

@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.22.0
+- CI: new windows-setup job runs setup.bat twice and the Django tests on Windows.
+
 ## 1.21.3
 - Docs only: removed the stale setup.bat risk (R2), already fixed in 1.15.0.
 

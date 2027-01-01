@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.21.3: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.22.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -39,7 +39,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 9b Accessibility of the editor (v1.20.0)
 ✅ 9c Design tokens + 5 UI themes (v1.21.0)
 ✅ 10 Checked risk R2: already fixed in stage 6, removed (v1.21.3, docs only)
-⏳ 11 Windows check of setup.bat in GitHub Actions (needs approval)
+🔄 11 Windows check of setup.bat in GitHub Actions (v1.22.0): waiting for a green run
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -114,12 +114,11 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
-## 7. NEXT STEP (needs "ok": changes .github/workflows)
-Stage 11 (v1.22.0): a windows-latest job that runs setup.bat on a clean checkout (stdin from NUL so `pause`
-does not block), checks that .env has a generated key, runs setup.bat again (.env unchanged), then runs
-manage.py test inside .venv.
-Files: .github/workflows/tests.yml.
-Done when: the owner confirms a green run on GitHub.
+## 7. NEXT STEP
+Stage 11, finish: the owner pushes v1.22.0 and reports the windows-setup job. Green: mark stage 11 done and
+move setup.bat out of UNVERIFIED (run.bat stays UNVERIFIED). Red: fix the root cause from the job log.
+Verified so far: the workflow YAML parses; manage.py test (38) on Linux.
+UNVERIFIED: the windows-setup job itself (never run).
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -139,3 +138,4 @@ Done when: the owner confirms a green run on GitHub.
 - v1.21.1: added LICENSE (GPL-3.0-or-later).
 - v1.21.2: copyright holder added to README.
 - v1.21.3 (stage 10): docs only, stale risk R2 removed.
+- v1.22.0 (stage 11): windows-setup CI job.
