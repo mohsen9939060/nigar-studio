@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.23.4: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.5: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -20,6 +20,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 - config/settings.py: env config, STUDIO_VERSION
 - studio/views.py: pages + JSON API, EDITOR_JS load order
 - studio/engine_manifest.json + engine.py: the only list of engine files and their load order
+- studio/jsonsafe.py: reading stored JSON/numbers that may hold NaN/Infinity
 - studio/models.py: Project, ProjectVersion, Asset; services/: ai, tts, bundle (.nigar), backup (all data)
 - static/studio/js/engine/ (renderer), js/editor/ (UI), js/i18n.js, css/app.css
 - templates/studio/{base,home,editor}.html
@@ -45,6 +46,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 14 Risk R11: non-finite numbers in .nigar assets are rejected (v1.23.2)
 ✅ 15 Risks R14, R12: non-finite numbers on upload and project save (v1.23.3)
 ✅ 16 Risk R13 (backup part): backup/restore cope with stored NaN/Infinity (v1.23.4)
+✅ 17 Rest of risk R13: old NaN/Infinity rows are served and exported as valid JSON (v1.23.5)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -57,8 +59,6 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
-- R13 Rows saved before v1.23.3 may still hold NaN/Infinity. Backup/restore handle them, but by code reading the
-  browser still cannot read such a project or asset list, and its .nigar export would be rejected on import.
 
 ## Verification (stage 9c)
 Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
@@ -113,13 +113,12 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 17 (v1.23.5): rest of risk R13: serve and export old rows with NaN/Infinity as valid JSON.
-Files: studio/models.py (Project.payload), studio/views.py (row, asset_row, versions), studio/services/bundle.py
-(build), studio/tests.py. No database change.
-Done when: tests create such rows directly; project, asset list and version APIs return standard JSON and a
-.nigar export of the project imports again.
-Verified in stage 16: manage.py test (47), check, makemigrations --check, backup_ui; new tests failed before the fix.
-UNVERIFIED: full ci.sh for v1.23.4 (only backup_ui run), GitHub Actions, manual use in a real browser.
+Stage 18 (v1.23.6): risk R8: very deeply nested JSON sent to the project/version endpoints.
+Files: studio/views.py (body, clean_data and their callers), studio/tests.py. Reproduce first.
+Done when: such a request answers 400, not 500, and nothing changes.
+Verified in stage 17: manage.py test (48), check, makemigrations --check, ci.sh (29/29).
+UNVERIFIED: GitHub Actions, manual use in a real browser (also: editor behaviour with a null value read from an
+old row).
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -146,3 +145,4 @@ UNVERIFIED: full ci.sh for v1.23.4 (only backup_ui run), GitHub Actions, manual 
 - v1.23.2 (stage 14): non-finite .nigar numbers rejected, 43 Django tests.
 - v1.23.3 (stage 15): non-finite numbers handled on upload and save, 45 Django tests.
 - v1.23.4 (stage 16): backup/restore handle stored NaN/Infinity, 47 Django tests.
+- v1.23.5 (stage 17): old NaN/Infinity rows readable again, 48 Django tests.

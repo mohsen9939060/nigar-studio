@@ -14,6 +14,7 @@ from contextlib import contextmanager
 from django.core.files.base import ContentFile
 from django.db import transaction
 
+from ..jsonsafe import finite
 from ..models import Asset
 
 MAGIC = "nigar-studio-bundle"
@@ -75,7 +76,7 @@ def build(project):
             ext = (a.file.name.rsplit(".", 1)[-1] if "." in a.file.name else "bin")
             z.writestr(f"assets/{a.pk}.{ext}", blob)
             manifest.append({"id": a.pk, "name": a.name, "kind": a.kind, "mime": a.mime, "ext": ext, "width": a.width,
-                             "height": a.height, "duration": a.duration, "source": a.source})
+                             "height": a.height, "duration": finite(a.duration), "source": a.source})
         z.writestr("project.json", json.dumps({"magic": MAGIC, "version": 1, "title": project.title, "data": data,
                                                "assets": manifest}, ensure_ascii=False))
     return buf.getvalue()

@@ -433,6 +433,26 @@ class Hardening(TestCase):
                 self.assertEqual(self.client.put(f"/api/projects/{pid}/", body, "application/json").status_code, 400)
         self.assertEqual((Project.objects.count(), Project.objects.get(pk=pid).data), (1, before))
 
+    def test_old_rows_with_non_finite_numbers_are_served_as_standard_json(self):
+        def strict(r):
+            self.assertEqual(r.status_code, 200)
+            return json.loads(r.content, parse_constant=self.fail)
+
+        a = bundle.store(PNG, "old.png", "image", "image/png")
+        bad = '{"scenes":[{"bg":{"asset":%d}}],"x":NaN,"y":[Infinity,-Infinity]}' % a.pk
+        p = Project.objects.create(title="old", data=bad, duration=float("inf"))
+        v = ProjectVersion.objects.create(project=p, data=bad, duration=float("inf"))
+        Asset.objects.filter(pk=a.pk).update(duration=float("inf"))
+        self.assertEqual(strict(self.client.get(f"/api/projects/{p.pk}/"))["data"]["y"], [None, None])
+        self.assertEqual(strict(self.client.get("/api/projects/"))["projects"][0]["duration"], 0)
+        self.assertEqual(strict(self.client.get("/api/assets/"))["assets"][0]["dur"], 0)
+        strict(self.client.get(f"/api/projects/{p.pk}/versions/"))
+        blob = self.client.get(f"/api/projects/{p.pk}/bundle/").content
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:
+            json.loads(z.read("project.json"), parse_constant=self.fail)
+        strict(self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", blob)}))
+        strict(self.client.post(f"/api/projects/{p.pk}/versions/{v.pk}/restore/"))
+
     def test_malformed_bundles_are_rejected_not_500(self):
         good = {"magic": bundle.MAGIC, "data": {"scenes": []}}
         asset = [{"id": 1, "ext": "png", "width": [1]}]

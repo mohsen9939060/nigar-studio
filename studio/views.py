@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .engine import scripts as engine_scripts
+from .jsonsafe import finite
 from .logsafe import tail
 from .models import Asset, Project, ProjectVersion
 from .services import ai as aisvc
@@ -65,7 +66,7 @@ def clean_data(raw):
 
 
 def row(p, full=False):
-    d = {"id": p.pk, "title": p.title, "thumb": p.thumb, "duration": p.duration, "scenes": p.scenes_count, "lang": p.lang,
+    d = {"id": p.pk, "title": p.title, "thumb": p.thumb, "duration": finite(p.duration), "scenes": p.scenes_count, "lang": p.lang,
          "starred": p.starred, "updated": p.updated_at.isoformat(), "created": p.created_at.isoformat()}
     if full:
         d["data"] = p.payload()
@@ -276,7 +277,7 @@ def api_backup_restore(request):
 # ------------------------------------------------------------------ assets
 def asset_row(a):
     return {"id": a.pk, "name": a.name, "kind": a.kind, "mime": a.mime, "size": a.size, "url": f"/asset/{a.pk}/",
-            "w": a.width, "h": a.height, "dur": a.duration, "source": a.source, "created": a.created_at.isoformat()}
+            "w": a.width, "h": a.height, "dur": finite(a.duration), "source": a.source, "created": a.created_at.isoformat()}
 
 
 @require_http_methods(["GET", "POST"])

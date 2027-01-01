@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.5
+- Fixed: projects and media saved with NaN or Infinity by older versions can be listed, opened and exported again; such values read as null or 0. Stored rows are not changed. No migration.
+
 ## 1.23.4
 - Fixed: a full backup holding NaN or Infinity (stored by older versions) could not be restored. Such values are now written and restored as null or 0, also from old backup files. Existing rows are not changed. No migration.
 

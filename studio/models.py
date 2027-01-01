@@ -3,6 +3,8 @@ import json
 
 from django.db import models
 
+from . import jsonsafe
+
 
 def asset_path(instance, filename):
     ext = (filename.rsplit(".", 1)[-1] if "." in filename else "bin").lower()[:8]
@@ -30,7 +32,7 @@ class Project(models.Model):
 
     def payload(self):
         try:
-            return json.loads(self.data or "{}")
+            return jsonsafe.loads(self.data or "{}")
         except ValueError:
             return {}
 
