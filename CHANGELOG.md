@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.13
+- New: docs/SCENE_SYNTAX.md (part 1) explains the "From text" syntax, so that an assistant can write a whole video. CI runs its examples through the parser (tools/test/scene_syntax.js).
+- Rule added: every new feature or scene type must work from text.
+
 ## 1.23.12
 - Fixed: the second screenshot of the devices scene (`asset2`) and the global background image (`bgAsset`) were not counted as used. They could be deleted without a warning, were left out of `.nigar` files, and could point to the wrong file after a restore. No migration. `.nigar` files exported earlier do not contain these images: export them again.
 - New: `python manage.py cleanup_media` lists unused media and orphan files; `--delete` removes them.

@@ -18,7 +18,7 @@ run() {  # run <name> <command...>
 }
 
 # Pure Node tests
-for t in captions demo clip live layout winlib check_catalog circuit_parse_test promo_library_test \
+for t in captions demo clip live layout winlib check_catalog scene_syntax circuit_parse_test promo_library_test \
          elec_outline promo_outline promo_cues promo_audio editor_a11y theme_contrast check_comments; do
   run "$t" node "$t.js"
 done

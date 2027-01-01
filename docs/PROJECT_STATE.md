@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.12: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.13: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -53,6 +53,8 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 22 Risk R5: comment language checked (v1.23.10; missed 2 lines, fixed in 23)
 ✅ 23 CI check for comment language, tools/test/check_comments.js (v1.23.11)
 ✅ 24 R4: cleanup_media command; fixed asset2/bgAsset not counted as used (v1.23.12)
+✅ 25 docs/SCENE_SYNTAX.md part 1 + scene_syntax test + binding "From text" rule (v1.23.13)
+⏳ 26 SCENE_SYNTAX part 2; 27 limit /api/backup/ to this machine (R1); 28 final Manual review
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -101,13 +103,12 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 25 (v1.23.13, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
-Files: studio/views.py, studio/middleware.py, config/settings.py, studio/tests.py. Check the current
-behaviour first. No UI change for local use.
-Done when: tests show local requests work and a remote address gets 403.
-Verified in stage 24: manage.py test (57), ci.sh (30/30). Files: services/cleanup.py,
-management/commands/cleanup_media.py, ASSET_KEYS in services/bundle.py.
-UNVERIFIED: the command on the owner's real data, Windows, GitHub Actions.
+Stage 26 (v1.23.14): SCENE_SYNTAX.md part 2: Windows (5), promo (9) and electronics (11) scenes.
+Files: docs/SCENE_SYNTAX.md, tools/test/scene_syntax.js (empty PENDING), engine/outline.js (read), and the
+scene files only for the inner syntax (circuit, winscreen).
+Done when: PENDING is empty and every example parses to its type with its content checked.
+Verified in stage 25: scene_syntax (28 documented, 25 pending, 9 without text form), ci.sh (31/31).
+UNVERIFIED: a full 3-minute text written by a fresh chat from the guide; GitHub Actions.
 ## 8. CHANGELOG
 - v1.10.x: see CHANGELOG.md.
 - v1.11.0 (stage 3): GitHub Actions, ci.sh, public-repository hardening.
@@ -140,3 +141,4 @@ UNVERIFIED: the command on the owner's real data, Windows, GitHub Actions.
 - v1.23.10 (stage 22): comment-language check, docs only.
 - v1.23.11 (stage 23): check_comments in CI, requirements.txt comments translated.
 - v1.23.12 (stage 24): asset2/bgAsset fix, cleanup_media, 57 Django tests.
+- v1.23.13 (stage 25): SCENE_SYNTAX.md part 1, scene_syntax test.

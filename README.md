@@ -1,4 +1,4 @@
-# استودیو نگار · ستۆدیۆی نیگار · Nigar Studio — v1.23.12
+# استودیو نگار · ستۆدیۆی نیگار · Nigar Studio — v1.23.13
 
 استودیوی همه‌فن‌حریف ساخت **ویدیوی آموزشی و ارائه** — مستقل، سه‌زبانه (فارسی · کردی سورانی · English)، ساخته‌شده با **Django + HTML/CSS/JS** و **SQLite یا PostgreSQL**.
 این پروژه از «استودیوی ارائه»ی پروژه‌ی Wishenigar جدا شده و از پایه بازطراحی و بسیار گسترش یافته است (از یک ابزار مخصوص واژه‌نامه به یک استودیوی عمومی).
@@ -127,3 +127,4 @@ Copyright (C) 2026-2027 Mohsen Mohamadian ([mohsen9939060](https://github.com/mo
 
 ## مستندات پروژه
 از `00_START_HERE.md` شروع کنید. قوانین: `docs/RULES.md` · وضعیت: `docs/PROJECT_STATE.md` · راهنمای راه‌اندازی: `docs/Manual.html`
+- IMPORTANT (binding): every new feature, scene type or library must work from "From text"; keep docs/SCENE_SYNTAX.md up to date (docs/RULES.md).
