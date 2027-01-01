@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.6
+- Fixed: extremely deeply nested JSON answered 500 or was saved. Requests and project data nested more than 200 levels now answer 400. No migration.
+
 ## 1.23.5
 - Fixed: projects and media saved with NaN or Infinity by older versions can be listed, opened and exported again; such values read as null or 0. Stored rows are not changed. No migration.
 

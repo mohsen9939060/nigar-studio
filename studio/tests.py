@@ -453,6 +453,28 @@ class Hardening(TestCase):
         strict(self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", blob)}))
         strict(self.client.post(f"/api/projects/{p.pk}/versions/{v.pk}/restore/"))
 
+    def test_too_deeply_nested_json_is_rejected(self):
+        self.client.raise_request_exception = False
+        j = "application/json"
+        pid = js(self.client.post("/api/projects/", "{}", j))["id"]
+        before = Project.objects.get(pk=pid).data
+        for n in (500, 2000, 100000):
+            deep = "[" * n + "]" * n
+            data = '{"scenes":[],"x":%s}' % deep
+            for body in ('{"data":%s}' % data, json.dumps({"data": data}), '{"title":%s}' % deep):
+                with self.subTest(n=n, body=body[:20]):
+                    self.assertEqual(self.client.post("/api/projects/", body, j).status_code, 400)
+                    self.assertEqual(self.client.put(f"/api/projects/{pid}/", body, j).status_code, 400)
+            self.assertLess(self.client.post(f"/api/projects/{pid}/versions/", deep, j).status_code, 500)
+        self.assertEqual((Project.objects.count(), Project.objects.get(pk=pid).data), (1, before))
+
+    def test_reasonably_nested_project_data_is_still_accepted(self):
+        x = []
+        for _ in range(150):
+            x = [x]
+        body = json.dumps({"data": {"scenes": [], "x": x}})
+        self.assertEqual(self.client.post("/api/projects/", body, "application/json").status_code, 200)
+
     def test_malformed_bundles_are_rejected_not_500(self):
         good = {"magic": bundle.MAGIC, "data": {"scenes": []}}
         asset = [{"id": 1, "ext": "png", "width": [1]}]

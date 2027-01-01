@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .engine import scripts as engine_scripts
-from .jsonsafe import finite
+from .jsonsafe import MAX_DEPTH, finite, too_deep
 from .logsafe import tail
 from .models import Asset, Project, ProjectVersion
 from .services import ai as aisvc
@@ -33,9 +33,9 @@ KEEP_AUTO_VERSIONS = 40
 def body(request):
     try:
         d = json.loads(request.body.decode("utf-8") or "{}")
-    except (ValueError, UnicodeDecodeError):
+    except (ValueError, UnicodeDecodeError, RecursionError):
         raise ValueError("bad json")
-    if not isinstance(d, dict):
+    if not isinstance(d, dict) or too_deep(d, MAX_DEPTH + 1):  # +1: the envelope around "data"
         raise ValueError("bad json")
     return d
 
@@ -55,9 +55,14 @@ def bad(msg="bad data", status=400):
 
 def clean_data(raw):
     if isinstance(raw, str):
-        raw = json.loads(raw)
+        try:
+            raw = json.loads(raw)
+        except RecursionError:
+            raise ValueError("bad data")
     if not isinstance(raw, dict) or not isinstance(raw.get("scenes", []), list):
         raise ValueError("data must be an object with scenes")
+    if too_deep(raw):
+        raise ValueError("data is nested too deeply")
     # NaN/Infinity are not valid JSON: the browser could not read the project back.
     s = json.dumps(raw, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     if len(s.encode("utf-8")) > MAX_PROJECT_BYTES:
