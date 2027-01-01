@@ -384,6 +384,26 @@ class Hardening(TestCase):
                     self.assertEqual(r.status_code, 400)
                     self.assertEqual((Project.objects.count(), Asset.objects.count()), (0, 0))
 
+    def test_upload_ignores_non_finite_numbers(self):
+        self.client.raise_request_exception = False
+        for i, value in enumerate(("inf", "-inf", "nan", "1e999")):
+            with self.subTest(value):
+                r = self.client.post("/api/assets/", {"kind": "image", "w": value, "h": value, "dur": value,
+                                                      "file": SimpleUploadedFile("a.png", PNG + bytes([i]), "image/png")})
+                self.assertEqual(r.status_code, 200)
+                self.assertEqual((js(r)["w"], js(r)["h"], js(r)["dur"]), (0, 0, 0))
+
+    def test_project_data_with_non_finite_numbers_is_rejected(self):
+        self.client.raise_request_exception = False
+        pid = js(self.client.post("/api/projects/", '{"data": {"scenes": []}}', "application/json"))["id"]
+        before = Project.objects.get(pk=pid).data
+        for value in ("NaN", "Infinity", "-Infinity", "1e999"):
+            body = '{"data": {"scenes": [], "x": %s}}' % value
+            with self.subTest(value):
+                self.assertEqual(self.client.post("/api/projects/", body, "application/json").status_code, 400)
+                self.assertEqual(self.client.put(f"/api/projects/{pid}/", body, "application/json").status_code, 400)
+        self.assertEqual((Project.objects.count(), Project.objects.get(pk=pid).data), (1, before))
+
     def test_malformed_bundles_are_rejected_not_500(self):
         good = {"magic": bundle.MAGIC, "data": {"scenes": []}}
         asset = [{"id": 1, "ext": "png", "width": [1]}]

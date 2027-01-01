@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.23.2: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.3: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -43,6 +43,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 12 Risk R4: used assets are protected from deletion (v1.23.0)
 ✅ 13 Risk R7: a failed .nigar import leaves nothing behind (v1.23.1)
 ✅ 14 Risk R11: non-finite numbers in .nigar assets are rejected (v1.23.2)
+✅ 15 Risks R14, R12: non-finite numbers on upload and project save (v1.23.3)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -55,9 +56,8 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
-- R14 POST /api/assets/ with w=inf or h=inf answers 500 (reproduced in stage 14).
-- R12 Project data containing NaN is accepted and served back as invalid JSON (reproduced in stage 14).
-- R13 A .nigar imported before v1.23.2 may already have stored an Infinity duration (not checked or cleaned).
+- R13 Rows saved before v1.23.3 may already hold NaN/Infinity (project data, asset duration). Not checked or
+  cleaned. By code reading, one such project would make a full-backup restore fail (UNVERIFIED).
 
 ## Verification (stage 9c)
 Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
@@ -116,15 +116,16 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 
 ## 6. Open questions
 1. (answered) License: GPL. Applied as GPL-3.0-or-later (v1.21.1). Copyright: Mohsen Mohamadian (mohsen9939060).
-2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
+2. (answered) docs/RULES.md and PROJECT_STATE.md may be public.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 15 (v1.23.3): risks R14 and R12: reject or neutralise non-finite numbers on upload and project save.
-Files: studio/views.py (api_assets num, clean_data), studio/tests.py.
-Done when: w=inf upload does not answer 500, and saving project data with NaN/Infinity answers 400.
-Verified in stage 14: manage.py test (43), check, makemigrations --check; the new test failed before the fix.
-UNVERIFIED: ci.sh (no JavaScript changed, not run), GitHub Actions, manual import in a real browser.
+Stage 16 (v1.23.4): risk R13: make backup and restore cope with NaN/Infinity already stored by older versions.
+Files: studio/services/backup.py, studio/tests.py.
+Done when: a test creates such rows directly, downloads a backup and restores it successfully (bad values
+become null or 0); the existing rows are not changed.
+Verified in stage 15: manage.py test (45), check, makemigrations --check, ci.sh (29/29).
+UNVERIFIED: GitHub Actions, manual use in a real browser.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -149,3 +150,4 @@ UNVERIFIED: ci.sh (no JavaScript changed, not run), GitHub Actions, manual impor
 - v1.23.0 (stage 12): protected deletion of used assets, 40 Django tests.
 - v1.23.1 (stage 13): all-or-nothing .nigar import, 42 Django tests.
 - v1.23.2 (stage 14): non-finite .nigar numbers rejected, 43 Django tests.
+- v1.23.3 (stage 15): non-finite numbers handled on upload and save, 45 Django tests.

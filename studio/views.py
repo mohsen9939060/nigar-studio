@@ -57,7 +57,8 @@ def clean_data(raw):
         raw = json.loads(raw)
     if not isinstance(raw, dict) or not isinstance(raw.get("scenes", []), list):
         raise ValueError("data must be an object with scenes")
-    s = json.dumps(raw, ensure_ascii=False, separators=(",", ":"))
+    # NaN/Infinity are not valid JSON: the browser could not read the project back.
+    s = json.dumps(raw, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     if len(s.encode("utf-8")) > MAX_PROJECT_BYTES:
         raise ValueError("too large")
     return raw, s
@@ -303,10 +304,7 @@ def api_assets(request):
         return JsonResponse({"ok": True, "dedup": True, **asset_row(hit)})
 
     def num(k, cast=int):
-        try:
-            return max(0, min(cast(float(request.POST.get(k, 0))), 100000 if cast is int else 86400))
-        except ValueError:
-            return 0
+        return max(0, min(cast(fnum(request.POST.get(k))), 100000 if cast is int else 86400))
     f.seek(0)
     a = Asset(name=(request.POST.get("name") or f.name or "file")[:200], kind=kind, mime=mime, size=f.size, sha256=sha,
               width=num("w"), height=num("h"), duration=num("dur", float),
