@@ -8,8 +8,10 @@ import json
 import mimetypes
 import zipfile
 import zlib
+from contextlib import contextmanager
 
 from django.core.files.base import ContentFile
+from django.db import transaction
 
 from ..models import Asset
 
@@ -78,8 +80,24 @@ def build(project):
     return buf.getvalue()
 
 
-def read(blob, max_bytes):
-    """Return (title, data, mapping old_id→Asset) after importing the files. Raises ValueError on bad input."""
+@contextmanager
+def all_or_nothing():
+    """
+    Run an import as one unit. Yields a list that store() fills with the files it writes;
+    on any error the database rolls back and those files are removed from disk.
+    """
+    created = []
+    try:
+        with transaction.atomic():
+            yield created
+    except BaseException:
+        for storage, name in created:
+            storage.delete(name)
+        raise
+
+
+def read(blob, max_bytes, created):
+    """Return (title, data, mapping old_id→new asset id) after importing the files. Raises ValueError on bad input."""
     try:
         z = zipfile.ZipFile(io.BytesIO(blob))
         if z.getinfo("project.json").file_size > MAX_JSON_BYTES:      # check the declared size BEFORE inflating (zip-bomb guard)
@@ -108,13 +126,13 @@ def read(blob, max_bytes):
         kind = m.get("kind") if m.get("kind") in ("image", "audio", "video", "font") else "image"
         try:
             mapping[int(m["id"])] = store(raw, str(m.get("name", "file"))[:200], kind, m.get("mime") or mimetypes.guess_type(name)[0] or "application/octet-stream",
-                                          m.get("width", 0), m.get("height", 0), m.get("duration", 0), m.get("source", "upload"))
+                                          m.get("width", 0), m.get("height", 0), m.get("duration", 0), m.get("source", "upload"), created)
         except (TypeError, OverflowError):  # non-numeric or infinite width/height/duration
             raise ValueError("not a nigar bundle")
     return str(meta.get("title", ""))[:200], meta["data"], {k: a.pk for k, a in mapping.items()}
 
 
-def store(raw, name, kind, mime, width=0, height=0, duration=0, source="upload"):
+def store(raw, name, kind, mime, width=0, height=0, duration=0, source="upload", created=None):
     sha = hashlib.sha256(raw).hexdigest()
     hit = Asset.objects.filter(sha256=sha, kind=kind).first()
     if hit:
@@ -122,5 +140,11 @@ def store(raw, name, kind, mime, width=0, height=0, duration=0, source="upload")
     a = Asset(name=name, kind=kind, mime=safe_mime(kind, mime), size=len(raw), sha256=sha, source=source if source in ("upload", "mic", "tts") else "upload",
               width=max(0, int(width or 0)), height=max(0, int(height or 0)), duration=float(duration or 0))
     a.file.save(name or "file", ContentFile(raw), save=False)
-    a.save()
+    try:
+        a.save()
+    except Exception:  # the database refused the row: do not leave its file behind
+        a.file.delete(save=False)
+        raise
+    if created is not None:
+        created.append((a.file.storage, a.file.name))
     return a

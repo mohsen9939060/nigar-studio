@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.1
+- Fixed: a `.nigar` import that failed halfway kept the files it had already stored. The import is now all or nothing. No migration.
+- Fixed: a huge image size in a crafted `.nigar` file answered 500 instead of 400.
+
 ## 1.23.0
 - Deleting an uploaded file that a project (or its version history) uses now needs a second confirmation that names the projects. API: DELETE answers 409 unless `?force=1`.
 

@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import zipfile
 from datetime import timedelta
+from pathlib import Path
 from django.utils import timezone
 from unittest import mock
 
@@ -333,6 +334,42 @@ class Hardening(TestCase):
         """A coarse clock (Windows) can stamp several saves alike; the id must then decide which one is newer."""
         with mock.patch("django.utils.timezone.now", return_value=timezone.now()):
             self.test_timed_autosaves_prune_old_auto_versions()
+
+    def test_failed_import_leaves_no_asset_behind(self):
+        """A bundle that fails after some files were stored must not leave rows or files."""
+        def files():
+            return {str(f) for f in Path(_MEDIA).rglob("*") if f.is_file()}
+
+        first = {"id": 1, "ext": "png"}
+        cases = {
+            "second asset is broken": ({"scenes": []}, [first, {"id": 2, "ext": "png", "width": [1]}]),
+            "project data is rejected": ({"scenes": 5}, [first]),
+            "database refuses the row": ({"scenes": []}, [first, {"id": 2, "ext": "png", "width": 10 ** 30}]),
+        }
+        for name, (data, assets) in cases.items():
+            with self.subTest(name):
+                buf = io.BytesIO()
+                with zipfile.ZipFile(buf, "w") as z:
+                    z.writestr("project.json", json.dumps({"magic": bundle.MAGIC, "data": data, "assets": assets}))
+                    z.writestr("assets/1.png", PNG + name.encode())
+                    z.writestr("assets/2.png", PNG + name.encode() + b"2")
+                before = files()
+                r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", buf.getvalue())})
+                self.assertEqual(r.status_code, 400)
+                self.assertEqual((Project.objects.count(), Asset.objects.count()), (0, 0))
+                self.assertEqual(files(), before)
+
+    def test_failed_import_keeps_assets_that_already_existed(self):
+        a = bundle.store(PNG, "old.png", "image", "image/png")
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:
+            z.writestr("project.json", json.dumps({"magic": bundle.MAGIC, "data": {"scenes": 5},
+                                                   "assets": [{"id": 1, "ext": "png"}]}))
+            z.writestr("assets/1.png", PNG)
+        r = self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", buf.getvalue())})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(Asset.objects.get().pk, a.pk)
+        self.assertTrue(a.file.storage.exists(a.file.name))
 
     def test_malformed_bundles_are_rejected_not_500(self):
         good = {"magic": bundle.MAGIC, "data": {"scenes": []}}

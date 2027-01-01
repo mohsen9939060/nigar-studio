@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.23.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.1: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -41,6 +41,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 10 Checked risk R2: already fixed in stage 6, removed (v1.21.3, docs only)
 ✅ 11 Windows check of setup.bat in GitHub Actions: green run confirmed by the owner (v1.22.1)
 ✅ 12 Risk R4: used assets are protected from deletion (v1.23.0)
+✅ 13 Risk R7: a failed .nigar import leaves nothing behind (v1.23.1)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -50,10 +51,10 @@ No open reproduced bugs. Risks:
 - R4 Deleting a project keeps its files (asset deletion is now protected).
 - R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
 - R6 home.html fallback text says "23 scene types" (i18n may override; UNVERIFIED).
-- R7 A bundle import that fails halfway keeps the assets already stored (orphans; deduplicated by hash on retry).
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+- R11 A .nigar with "duration": NaN probably answers 500 instead of 400 (UNVERIFIED; no files are left behind).
 
 ## Verification (stage 9c)
 Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
@@ -116,11 +117,11 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 13 (v1.23.1): risk R7: a .nigar import that fails halfway keeps the files already stored.
-Files: studio/services/bundle.py, studio/tests.py (follow the cleanup that services/backup.py already does).
-Done when: a test makes an import fail halfway and no new asset row or file remains.
-Verified in stage 12: manage.py test (40); headless Chromium: delete of a used file asks twice and names the
-project. UNVERIFIED: windows job and full ci.sh on GitHub for v1.23.0; run.bat.
+Stage 14 (v1.23.2): risk R11: reject non-finite numbers in .nigar asset fields with 400.
+Files: studio/services/bundle.py, studio/tests.py (services/backup.py has _num for the same job).
+Done when: a test imports a bundle with duration NaN and Infinity, gets 400 and nothing new remains.
+Verified in stage 13: manage.py test (42), check, makemigrations --check; the new test failed before the fix.
+UNVERIFIED: ci.sh (no JavaScript changed, not run), windows job on GitHub, manual import in a real browser.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -143,3 +144,4 @@ project. UNVERIFIED: windows job and full ci.sh on GitHub for v1.23.0; run.bat.
 - v1.22.0 (stage 11): windows-setup CI job.
 - v1.22.1: fixed pruning of auto versions with identical timestamps, 39 Django tests.
 - v1.23.0 (stage 12): protected deletion of used assets, 40 Django tests.
+- v1.23.1 (stage 13): all-or-nothing .nigar import, 42 Django tests.

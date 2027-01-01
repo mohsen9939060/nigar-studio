@@ -237,14 +237,16 @@ def api_import(request):
     if not f or f.size > MAX_ASSET_BYTES * 4:
         return bad("no file")
     try:
-        title, data, mapping = bundlesvc.read(f.read(), MAX_ASSET_BYTES * 4)
-        bundlesvc.remap(data, mapping)
-        data, s = clean_data(data)
+        with bundlesvc.all_or_nothing() as created:
+            title, data, mapping = bundlesvc.read(f.read(), MAX_ASSET_BYTES * 4, created)
+            bundlesvc.remap(data, mapping)
+            data, s = clean_data(data)
+            p = Project.objects.create(title=title, data=s, lang=str(data.get("lang", "fa"))[:4],
+                                       scenes_count=len(data.get("scenes", [])))
     except ValueError as e:
         return bad(str(e))
-    except RecursionError:  # absurdly deep nesting in a crafted bundle
+    except (RecursionError, OverflowError):  # absurdly deep nesting or huge numbers in a crafted bundle
         return bad("not a nigar bundle")
-    p = Project.objects.create(title=title, data=s, lang=str(data.get("lang", "fa"))[:4], scenes_count=len(data.get("scenes", [])))
     return JsonResponse({"ok": True, **row(p)})
 
 
