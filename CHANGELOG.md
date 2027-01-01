@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.4
+- Fixed: a full backup holding NaN or Infinity (stored by older versions) could not be restored. Such values are now written and restored as null or 0, also from old backup files. Existing rows are not changed. No migration.
+
 ## 1.23.3
 - Fixed: uploading a file with `w=inf` or `h=inf` answered 500.
 - Fixed: project data containing NaN or Infinity was saved and could not be read back by the browser. It now answers 400. No migration.

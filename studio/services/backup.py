@@ -33,24 +33,33 @@ def write(fileobj):
             except (FileNotFoundError, ValueError):
                 continue  # the file is already gone from disk
             assets.append({"id": a.pk, "project": a.project_id, "created_at": a.created_at.isoformat(),
-                           **{f: getattr(a, f) for f in ASSET_FIELDS}})
+                           **{f: getattr(a, f) for f in ASSET_FIELDS}, "duration": _finite(a.duration)})
         projects = []
         for p in Project.objects.order_by("pk").iterator():
             projects.append({
-                "id": p.pk, "title": p.title, "data": p.payload(), "thumb": p.thumb, "duration": p.duration,
+                "id": p.pk, "title": p.title, "data": _load(p.data), "thumb": p.thumb, "duration": _finite(p.duration),
                 "scenes_count": p.scenes_count, "lang": p.lang, "starred": p.starred,
                 "created_at": p.created_at.isoformat(), "updated_at": p.updated_at.isoformat(),
                 "versions": [{"data": _load(v.data), "title": v.title, "note": v.note, "auto": v.auto,
-                              "scenes_count": v.scenes_count, "duration": v.duration,
+                              "scenes_count": v.scenes_count, "duration": _finite(v.duration),
                               "created_at": v.created_at.isoformat()} for v in p.versions.order_by("pk")],
             })
         z.writestr("backup.json", json.dumps({"magic": MAGIC, "format": FORMAT, "projects": projects,
                                               "assets": assets}, ensure_ascii=False))
 
 
+def _loads(text):
+    """Parse JSON, reading NaN/Infinity (stored by older versions) as null."""
+    return json.loads(text, parse_constant=lambda _: None)
+
+
+def _finite(x):
+    return x if math.isfinite(x) else 0
+
+
 def _load(text):
     try:
-        return json.loads(text or "{}")
+        return _loads(text or "{}")
     except ValueError:
         return {}
 
@@ -91,7 +100,7 @@ def restore(fileobj, mimes, max_asset_bytes):
         with zipfile.ZipFile(fileobj) as z, transaction.atomic():
             if z.getinfo("backup.json").file_size > MAX_JSON_BYTES:  # zip-bomb guard: check before inflating
                 raise ValueError("too large")
-            meta = json.loads(z.read("backup.json").decode("utf-8"))
+            meta = _loads(z.read("backup.json").decode("utf-8"))
             if meta.get("magic") != MAGIC or meta.get("format") != FORMAT:
                 raise ValueError("not a backup")
             if sum(i.file_size for i in z.infolist()) > MAX_TOTAL_BYTES:

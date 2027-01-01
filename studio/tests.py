@@ -222,6 +222,35 @@ class BackupTests(TestCase):
         with b.file.open("rb") as fh:
             self.assertEqual(fh.read(), PNG)
 
+    def test_backup_copes_with_non_finite_numbers_stored_by_old_versions(self):
+        a, p = self.make()
+        bad = '{"scenes":[{"bg":{"asset":%d}}],"x":NaN,"y":[Infinity,-Infinity]}' % a.pk
+        Project.objects.filter(pk=p.pk).update(data=bad, duration=float("inf"))
+        p.versions.update(data=bad, duration=float("inf"))
+        Asset.objects.filter(pk=a.pk).update(duration=float("inf"))
+        blob = self.download()
+        with zipfile.ZipFile(io.BytesIO(blob)) as z:  # the backup itself must be standard JSON
+            json.loads(z.read("backup.json"), parse_constant=self.fail)
+        self.assertEqual(Project.objects.get().data, bad)  # backing up never changes existing rows
+        a.file.delete(save=False)
+        Project.objects.all().delete()
+        Asset.objects.all().delete()
+        self.assertEqual(self.upload(blob).status_code, 200)
+        q = Project.objects.get()
+        for data in (q.data, q.versions.get().data):
+            d = json.loads(data, parse_constant=self.fail)
+            self.assertEqual((d["x"], d["y"]), (None, [None, None]))
+        self.assertEqual((q.duration, q.versions.get().duration, Asset.objects.get().duration), (0, 0, 0))
+
+    def test_restores_a_backup_that_already_contains_non_finite_numbers(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as z:  # what versions before 1.23.4 could write
+            z.writestr("backup.json", '{"magic":"nigar-studio-backup","format":1,"assets":[],"projects":['
+                       '{"id":1,"title":"t","lang":"fa","data":{"scenes":[],"x":NaN},"duration":Infinity,'
+                       '"scenes_count":0,"starred":false,"versions":[]}]}')
+        self.assertEqual(self.upload(buf.getvalue()).status_code, 200)
+        self.assertEqual(Project.objects.get().payload(), {"scenes": [], "x": None})
+
     def test_restore_only_adds_and_repairs_lost_files(self):
         a, p = self.make()
         blob = self.download()

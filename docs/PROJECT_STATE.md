@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.23.3: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.4: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -44,6 +44,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 13 Risk R7: a failed .nigar import leaves nothing behind (v1.23.1)
 ✅ 14 Risk R11: non-finite numbers in .nigar assets are rejected (v1.23.2)
 ✅ 15 Risks R14, R12: non-finite numbers on upload and project save (v1.23.3)
+✅ 16 Risk R13 (backup part): backup/restore cope with stored NaN/Infinity (v1.23.4)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -56,8 +57,8 @@ No open reproduced bugs. Risks:
 - R8 Very deeply nested JSON sent to the project/version endpoints is not guarded against RecursionError (UNVERIFIED).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
-- R13 Rows saved before v1.23.3 may already hold NaN/Infinity (project data, asset duration). Not checked or
-  cleaned. By code reading, one such project would make a full-backup restore fail (UNVERIFIED).
+- R13 Rows saved before v1.23.3 may still hold NaN/Infinity. Backup/restore handle them, but by code reading the
+  browser still cannot read such a project or asset list, and its .nigar export would be rejected on import.
 
 ## Verification (stage 9c)
 Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
@@ -78,18 +79,10 @@ new-project dialog: no horizontal scroll, controls at least 44px high.
 UNVERIFIED: a real screen reader, manual keyboard pass in a desktop browser, GitHub Actions run.
 Deferred findings: the language button's accessible name is "Language", not the visible name; editor not audited.
 
-## Verification (stage 8 batch 2)
-Passed: JS tokens identical without comments (41 engine files); non-comment lines of setup.sh and
-.env.example identical; manage.py test (38); ci.sh entries (26/26).
-
-## Verification (stage 8 batch 1)
-Passed: AST comparison without docstrings shows no code change (26 files); manage.py test (38);
-ci.sh entries (26/26).
-
-## Verification (stage 7, Ubuntu container)
-Passed: script order of the home and editor pages identical before and after; manage.py test (38);
-ci.sh entries (26/26).
-UNVERIFIED: nothing new beyond earlier stages.
+## Verification (stages 7 and 8, Ubuntu container)
+All three passed manage.py test (38) and ci.sh entries (26/26). Stage 8 batch 2: JS tokens identical without
+comments (41 engine files); non-comment lines of setup.sh and .env.example identical. Batch 1: AST comparison
+without docstrings shows no code change (26 files). Stage 7: home and editor script order identical before/after.
 
 ## Verification (stage 6, Ubuntu container, Python 3.12)
 Passed: setup.sh twice on a clean copy (.env unchanged, existing table kept), run.sh + /healthz, missing Python,
@@ -120,12 +113,13 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 16 (v1.23.4): risk R13: make backup and restore cope with NaN/Infinity already stored by older versions.
-Files: studio/services/backup.py, studio/tests.py.
-Done when: a test creates such rows directly, downloads a backup and restores it successfully (bad values
-become null or 0); the existing rows are not changed.
-Verified in stage 15: manage.py test (45), check, makemigrations --check, ci.sh (29/29).
-UNVERIFIED: GitHub Actions, manual use in a real browser.
+Stage 17 (v1.23.5): rest of risk R13: serve and export old rows with NaN/Infinity as valid JSON.
+Files: studio/models.py (Project.payload), studio/views.py (row, asset_row, versions), studio/services/bundle.py
+(build), studio/tests.py. No database change.
+Done when: tests create such rows directly; project, asset list and version APIs return standard JSON and a
+.nigar export of the project imports again.
+Verified in stage 16: manage.py test (47), check, makemigrations --check, backup_ui; new tests failed before the fix.
+UNVERIFIED: full ci.sh for v1.23.4 (only backup_ui run), GitHub Actions, manual use in a real browser.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -151,3 +145,4 @@ UNVERIFIED: GitHub Actions, manual use in a real browser.
 - v1.23.1 (stage 13): all-or-nothing .nigar import, 42 Django tests.
 - v1.23.2 (stage 14): non-finite .nigar numbers rejected, 43 Django tests.
 - v1.23.3 (stage 15): non-finite numbers handled on upload and save, 45 Django tests.
+- v1.23.4 (stage 16): backup/restore handle stored NaN/Infinity, 47 Django tests.
