@@ -33,32 +33,31 @@ def safe_mime(kind, mime):
     return mime if mime in MIMES.get(kind, ()) else "application/octet-stream"
 
 
-def asset_ids(node, acc=None):
-    """Convention: every reference to an uploaded file is an int stored under a key named 'asset'."""
-    acc = set() if acc is None else acc
-    if isinstance(node, dict):
-        for k, v in node.items():
-            if k == "asset" and isinstance(v, int) and not isinstance(v, bool):
-                acc.add(v)
-            else:
-                asset_ids(v, acc)
-    elif isinstance(node, list):
-        for v in node:
-            asset_ids(v, acc)
-    return acc
+def _asset_refs(node):
+    """
+    Yield every dict holding a file reference. Convention: an int stored under a key named 'asset'.
+    Iterative, so rows saved before the depth limit cannot overflow the stack.
+    """
+    stack = [node]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, dict):
+            v = node.get("asset")
+            if isinstance(v, int) and not isinstance(v, bool):
+                yield node
+            stack.extend(node.values())
+        elif isinstance(node, list):
+            stack.extend(node)
 
 
-def remap(node, mapping):
-    if isinstance(node, dict):
-        for k, v in list(node.items()):
-            if k == "asset" and isinstance(v, int) and not isinstance(v, bool):
-                node[k] = mapping.get(v)
-            else:
-                remap(v, mapping)
-    elif isinstance(node, list):
-        for v in node:
-            remap(v, mapping)
-    return node
+def asset_ids(data):
+    return {d["asset"] for d in _asset_refs(data)}
+
+
+def remap(data, mapping):
+    for d in _asset_refs(data):
+        d["asset"] = mapping.get(d["asset"])
+    return data
 
 
 def build(project):

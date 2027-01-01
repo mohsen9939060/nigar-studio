@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.23.6: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.7: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -48,6 +48,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 16 Risk R13 (backup part): backup/restore cope with stored NaN/Infinity (v1.23.4)
 ✅ 17 Rest of risk R13: old NaN/Infinity rows are served and exported as valid JSON (v1.23.5)
 ✅ 18 Risk R8: very deeply nested JSON is rejected (v1.23.6)
+✅ 19 Risk R15: asset references are walked without recursion (v1.23.7)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -57,7 +58,6 @@ No open reproduced bugs. Risks:
 - R4 Deleting a project keeps its files (asset deletion is now protected).
 - R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
 - R6 home.html fallback text says "23 scene types" (i18n may override; UNVERIFIED).
-- R15 A very deeply nested row saved before v1.23.6 makes a full-backup restore answer 400 (reproduced, depth 2000).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
 
@@ -114,12 +114,11 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 19 (v1.23.7): risk R15: one unreadable old row must not make the whole backup unrestorable.
-Files: studio/services/backup.py, studio/jsonsafe.py, studio/tests.py.
-Done when: a backup of a database with such a row restores all other data; existing rows are not changed.
-Verified in stage 18: manage.py test (50), check, makemigrations --check, ci.sh (29/29).
+Stage 20 (v1.23.8): risk R6: the home page fallback text may state a wrong scene-type count. Verify first.
+Files: templates/studio/home.html, static/studio/js/i18n.js (read), engine registry (count only).
+Done when: the shown number matches the engine, or the risk is removed as not real.
+Verified in stage 19: manage.py test (52), check, makemigrations --check, ci.sh (29/29).
 UNVERIFIED: GitHub Actions, manual use in a real browser.
-
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
 - v1.10.1 (stage 2): pruning of auto versions, safe .nigar import, export test on fresh clone, 26 tests.
@@ -147,3 +146,4 @@ UNVERIFIED: GitHub Actions, manual use in a real browser.
 - v1.23.4 (stage 16): backup/restore handle stored NaN/Infinity, 47 Django tests.
 - v1.23.5 (stage 17): old NaN/Infinity rows readable again, 48 Django tests.
 - v1.23.6 (stage 18): nesting depth limit, 50 Django tests.
+- v1.23.7 (stage 19): deep old rows restore and stay protected, 52 Django tests.

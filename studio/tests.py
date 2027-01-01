@@ -251,6 +251,22 @@ class BackupTests(TestCase):
         self.assertEqual(self.upload(buf.getvalue()).status_code, 200)
         self.assertEqual(Project.objects.get().payload(), {"scenes": [], "x": None})
 
+    def test_very_deep_old_row_is_restored_with_everything_else(self):
+        a, p = self.make()
+        deep = '{"scenes":[],"x":%s{"asset":%d}%s}' % ("[" * 2000, a.pk, "]" * 2000)  # saved before the depth limit
+        old = Project.objects.create(title="deep", data=deep)
+        ProjectVersion.objects.create(project=old, data=deep)
+        blob = self.download()
+        self.assertEqual(Project.objects.get(pk=old.pk).data, deep)  # existing rows are not changed
+        a.file.delete(save=False)
+        Project.objects.all().delete()
+        Asset.objects.all().delete()
+        self.assertEqual(js(self.upload(blob)), {"ok": True, "projects": 2, "assets": 1})
+        new = '"asset":%d}' % Asset.objects.get().pk
+        q = Project.objects.get(title="deep")
+        for data in (q.data, q.versions.get().data, Project.objects.get(title="سلام").data):
+            self.assertIn(new, data)
+
     def test_restore_only_adds_and_repairs_lost_files(self):
         a, p = self.make()
         blob = self.download()
@@ -452,6 +468,12 @@ class Hardening(TestCase):
             json.loads(z.read("project.json"), parse_constant=self.fail)
         strict(self.client.post("/api/projects/import/", {"file": SimpleUploadedFile("b.nigar", blob)}))
         strict(self.client.post(f"/api/projects/{p.pk}/versions/{v.pk}/restore/"))
+
+    def test_asset_used_by_a_very_deep_old_row_is_still_protected(self):
+        a = bundle.store(PNG, "deep.png", "image", "image/png")
+        Project.objects.create(title="deep", data='{"x":%s{"asset":%d}%s}' % ("[" * 2000, a.pk, "]" * 2000))
+        self.assertEqual(self.client.delete(f"/api/assets/{a.pk}/").status_code, 409)
+        self.assertTrue(Asset.objects.filter(pk=a.pk).exists())
 
     def test_too_deeply_nested_json_is_rejected(self):
         self.client.raise_request_exception = False

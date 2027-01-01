@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.7
+- Fixed: one very deeply nested project saved by an older version made the whole full backup impossible to restore. No migration.
+- Fixed: a file used only by such a project could be deleted without a warning.
+
 ## 1.23.6
 - Fixed: extremely deeply nested JSON answered 500 or was saved. Requests and project data nested more than 200 levels now answer 400. No migration.
 
