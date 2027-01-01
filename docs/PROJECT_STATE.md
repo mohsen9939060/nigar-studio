@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.19: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.20: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -59,10 +59,12 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 30 SCENE_SYNTAX.md: storytelling and teaching rules (v1.23.17, owner approved; docs only)
 ✅ 31 "[>]" marks: list items appear in step with the narration (v1.23.18)
 ✅ 32 direction marks in text (v1.23.19, owner approved the syntax)
-⏳ 33 text form for mindmap and verse; a description inside [[image]]
+✅ 33 text form for mindmap and verse; [[image: description]] (v1.23.20)
 ⏳ 28 limit /api/backup/ to this machine (R1); 29 final Manual review
 
 ## 5. Open bugs / risks
+B7 (open, seen in stage 33, older renderer): mindmap sub-branches of the top branch overlap and lines cross the labels
+(scenes_misc.js, regScene "mindmap").
 B6 (open, also in 1.23.15): live_ui 'Project length = video length' gives 30.2 s for a 30 s video. Risks:
 - R1 DJANGO_DEBUG defaults to 1; login off by default, so anyone who reaches the server can download all data
   through /api/backup/. Never expose as-is to a network.
@@ -70,6 +72,11 @@ B6 (open, also in 1.23.15): live_ui 'Project length = video length' gives 30.2 s
 - R11 A new asset field needs its key in bundle.ASSET_KEYS (test_asset_keys_cover_the_engine_fields).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+## Verification (stage 33)
+Passed: manage.py test (57); more_text.js; scene_syntax (55 documented, 7 without text form); ci.sh 33/34, only
+live_ui fails (B6); the three new example scenes rendered in Node.
+UNVERIFIED: manual browser use, GitHub Actions.
+
 ## Verification (stage 32)
 Passed: manage.py test (57); direction.js; ci.sh 32/33, only live_ui fails (B6).
 UNVERIFIED: manual browser use (theme and music after "From text"), GitHub Actions.
@@ -121,10 +128,11 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 33 (v1.23.20): text form for mindmap and verse, and a description inside [[image: ...]].
-Files: engine/outline.js (parse and stringify), docs/SCENE_SYNTAX.md, tools/test/scene_syntax.js (remove both
-types from NOT_FROM_TEXT). Done when: both types round-trip and every guide example parses.
-Security stage 28 (R1, see section 5) is still open; the owner may choose to do it first.
+Stage 28 (v1.23.21, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
+Files: studio/views.py, studio/middleware.py, config/settings.py, studio/tests.py. Check the current
+behaviour first. No UI change for local use.
+Done when: tests show local requests work and a remote address gets 403.
+Also open: B6, B7, stage 29 (final Manual review).
 Verified in stage 26: scene_syntax (53 documented, 9 without text form), all 64 example scenes rendered in
 Node, ci.sh (31/31), manage.py test (57).
 UNVERIFIED: a full text written by a fresh chat from the guide; manual browser use; GitHub Actions.
@@ -135,3 +143,4 @@ UNVERIFIED: a full text written by a fresh chat from the guide; manual browser u
 - v1.23.17 (stage 30): storytelling rules in SCENE_SYNTAX.md (docs only).
 - v1.23.18 (stage 31): narration marks for list items, reveal test.
 - v1.23.19 (stage 32): direction marks, direction test.
+- v1.23.20 (stage 33): mindmap, verse and picture description from text.

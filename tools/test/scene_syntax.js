@@ -3,7 +3,7 @@
 const fs = require("fs"), path = require("path"); const { NS } = require("./harness");
 
 // Older types that cannot be written as text. Adding to this list needs the owner's approval.
-const NOT_FROM_TEXT = ["split", "mindmap", "verse", "timer", "canvas", "profile", "gallery", "reveal", "clip"];
+const NOT_FROM_TEXT = ["split", "timer", "canvas", "profile", "gallery", "reveal", "clip"];
 
 const guide = fs.readFileSync(path.join(__dirname, "../../docs/SCENE_SYNTAX.md"), "utf8").replace(/\r/g, "");
 // Options whose sample content would show in the video when left out.

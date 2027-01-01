@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.23.20
+- New: mind map (```mindmap) and poem (```verse) work from text and survive "Edit as text".
+- New: `[[image: what to show]]` keeps the description in the speaker note, never on screen.
+- Fixed: image scenes were turned into plain text by "Edit as text". (An attached picture is still not carried by text.) No migration.
+- New test: tools/test/more_text.js. docs/SCENE_SYNTAX.md updated.
+
 ## 1.23.19
 - New: direction marks in "From text": `@theme`, `@music`, `@transition`, `@camera`, `@enter` and `@style`. A theme chosen by hand in the new-project dialog wins. "Edit as text" writes them back; "replace all" applies them, inserting or appending does not change whole-video settings. No migration.
 - New test: tools/test/direction.js. docs/SCENE_SYNTAX.md updated.

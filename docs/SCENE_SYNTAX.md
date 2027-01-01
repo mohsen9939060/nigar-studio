@@ -295,6 +295,41 @@ Teacher: Type pwd and press Enter.
 [[image]]
 ````
 
+## Mind map, poem and wanted pictures
+Mind map: the heading is the centre, `- ` lines are branches (2-7), indented `- ` lines are sub-branches.
+Poem or lyrics: optional `poet: name` first, then one line per line, optionally `line | translation`. Use only a
+poem the user gave you, an old public-domain one you are sure of, or your own lines.
+Where a photo or screenshot would help, write `[[image: what it should show]]`. The viewer does not see the
+description: it goes to the speaker note, so the user knows which picture to add. In the list you give after
+the code block, name those pictures.
+
+````nigar types=title,mindmap,verse,image
+# Review
+
+## Linux
+```mindmap
+- Files
+  - ls
+  - cp
+- Users
+  - sudo
+- Network
+```
+// Three areas to remember: files, users and the network.
+
+## A small rhyme
+```verse
+poet: Practice lines
+List the folder, see what is there | first look
+Change the place and breathe the air | then move
+```
+// Say it twice and the order stays with you.
+
+## The ports
+[[image: back of a router with its ports]]
+// Find the port with the other colour.
+````
+
 ## IT scenes (fenced blocks)
 Terminal: `$ ` command, other lines are output, `++ ` success line, `!! ` error line. Any other fence name that
 is not listed in this file (bash, python, js) gives a code scene.

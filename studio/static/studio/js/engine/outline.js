@@ -68,6 +68,8 @@
     return out.length ? out.join("\n") + "\n\n" : "";
   };
 
+  const PICTURE = "🖼 ";
+
   /** parse text → array of normalised scenes */
   O.parse = (src) => {
     const lines = String(src || "").replace(/\r/g, "").split("\n"), out = []; let cur = null, firstH1 = true, code = null, tableBuf = [], chartType = null;
@@ -87,7 +89,8 @@
       if ((m = line.match(/^\/\/\s?(.*)/))) { cur.narr.push(m[1]); continue; }
       if ((m = line.match(/^%%\s?(.*)/))) { cur.note.push(m[1]); continue; }
       if ((m = line.match(/^@chart\s*(column|bar|line|area|pie|donut)?/i))) { chartType = (m[1] || "column").toLowerCase(); continue; }
-      if (/^\[\[\s*image\s*\]\]/i.test(line) || /^!\[.*\]\(.*\)/.test(line)) { cur.img = true; continue; }
+      if ((m = line.match(/^\[\[\s*image\s*(?::\s*(.*?))?\s*\]\]/i))) { cur.img = true; if (m[1]) cur.note.push(PICTURE + m[1]); continue; }
+      if (/^!\[.*\]\(.*\)/.test(line)) { cur.img = true; continue; }
       if ((m = line.match(/^\$\$\s*(.*)/))) { cur.formulas.push(m[1]); continue; }
       if ((m = line.match(/^\?\?\s*(.*)/))) { cur.quiz = { q: m[1], opts: [], ans: 0 }; continue; }
       if (/^-{3,}\s*$/.test(line)) { cur.lists.push({ items: [], open: true, split: true }); continue; }
@@ -106,7 +109,7 @@
     return out.map((sc) => direct(sc.dir, build(sc).filter(Boolean))).flat();
   };
 
-  const FENCE = { flow: "flow", flowchart: "flow", mermaid: "flow", graph: "flow", terminal: "terminal", console: "terminal", term: "terminal", sequence: "sequence", seq: "sequence", tree: "filetree", files: "filetree", filetree: "filetree", network: "network", net: "network", topology: "network", layers: "layers", stack: "layers", bits: "bits", binary: "bits", hex: "bits", er: "er", erd: "er", database: "er", demo: "demo", cursor: "demo", tutorial: "demo", winscreen: "winscreen", windows: "winscreen", winanatomy: "winanatomy", winparts: "winanatomy", winkeys: "winkeys", winpath: "winpath", windialog: "windialog", devices: "devices", device: "devices", mockup: "devices", features: "features", highlights: "features", download: "download", cta: "download", kinetic: "kinetic", logoreveal: "logoreveal", logo: "logoreveal", pricing: "pricing", plans: "pricing", reviews: "reviews", testimonials: "reviews", platforms: "platforms", hub: "platforms", launch: "launch", countdown: "launch", component: "component", part: "component", resistorcode: "resistorcode", colorcode: "resistorcode", circuit: "circuit", schematic: "circuit", ohm: "ohm", ohmslaw: "ohm", scope: "scope", oscilloscope: "scope", gates: "gates", gate: "gates", meter: "meter", multimeter: "meter", pinout: "pinout", breadboard: "breadboard", symbols: "symbols", prefixes: "prefixes" };
+  const FENCE = { mindmap: "mindmap", mind: "mindmap", verse: "verse", poem: "verse", flow: "flow", flowchart: "flow", mermaid: "flow", graph: "flow", terminal: "terminal", console: "terminal", term: "terminal", sequence: "sequence", seq: "sequence", tree: "filetree", files: "filetree", filetree: "filetree", network: "network", net: "network", topology: "network", layers: "layers", stack: "layers", bits: "bits", binary: "bits", hex: "bits", er: "er", erd: "er", database: "er", demo: "demo", cursor: "demo", tutorial: "demo", winscreen: "winscreen", windows: "winscreen", winanatomy: "winanatomy", winparts: "winanatomy", winkeys: "winkeys", winpath: "winpath", windialog: "windialog", devices: "devices", device: "devices", mockup: "devices", features: "features", highlights: "features", download: "download", cta: "download", kinetic: "kinetic", logoreveal: "logoreveal", logo: "logoreveal", pricing: "pricing", plans: "pricing", reviews: "reviews", testimonials: "reviews", platforms: "platforms", hub: "platforms", launch: "launch", countdown: "launch", component: "component", part: "component", resistorcode: "resistorcode", colorcode: "resistorcode", circuit: "circuit", schematic: "circuit", ohm: "ohm", ohmslaw: "ohm", scope: "scope", oscilloscope: "scope", gates: "gates", gate: "gates", meter: "meter", multimeter: "meter", pinout: "pinout", breadboard: "breadboard", symbols: "symbols", prefixes: "prefixes" };
   /** Windows scenes: `key: value` lines at the top of the fence are options; the rest is the script ("code" field) */
   const WIN = { winscreen: { code: "steps", opts: ["ver", "screen", "page", "mode"] }, winanatomy: { code: "items", opts: ["ver", "screen", "page", "mode"] }, winkeys: { code: "keys", opts: [] }, winpath: { code: null, opts: ["ver", "path", "alt", "badge"] }, windialog: { code: "notes", opts: ["ver", "kind", "title", "message", "detail", "buttons", "mode"] } };
   const winParse = (type, sc, c) => { const spec = WIN[type], d = {}, rest = []; c.code.forEach((l) => { const m = /^\s*([A-Za-z]+)\s*:\s*(.*)$/.exec(l); if (m && spec.opts.includes(m[1].toLowerCase())) d[m[1].toLowerCase()] = m[2].replace(/\\n/g, "\n").trim(); else rest.push(l); }); if (spec.code) d[spec.code] = rest.join("\n").trim(); else if (!d.path) d.path = rest.join(" ").trim(); if (d.badge !== undefined) d.badge = !/^(0|false|no)$/i.test(d.badge); if (sc.title && d.title === undefined) d.title = sc.title; return d; };
@@ -160,6 +163,16 @@
     const c = sc.codes[0], type = FENCE[c.lang]; if (!type) return null; const code = c.code.join("\n");
     if (type === "bits") { const d = { mode: "bits" }; c.code.forEach((l) => { const m = /^\s*(\w+)\s*[:=]\s*(.+?)\s*$/.exec(l); if (!m) return; const key = m[1].toLowerCase(), v = m[2]; if (["value", "width", "base"].includes(key)) d[key] = +v; else if (["signed", "dotted"].includes(key)) d[key] = /^(1|true|yes)$/i.test(v); else if (key === "mode" || key === "text") d[key] = v; }); if (c.lang === "hex" && !d.mode) d.mode = "bits"; return mk("bits", Object.assign(d, sc.title ? { title: sc.title } : {})); }
     if (type === "layers") return mk("layers", { title: sc.title, items: c.code.filter((l) => l.trim()).map((l) => { const [n, d, e] = l.split("|").map((x) => x.trim()); return { n: n || "", d: d || "", e: e || "" }; }) });
+    if (type === "mindmap") {      // the heading is the centre; "- branch", and indented lines are its sub-branches
+      const branches = [];
+      c.code.filter((l) => l.trim()).forEach((l) => { const t = l.trim().replace(/^[-*•]\s+/, ""), last = branches[branches.length - 1]; if (/^\s/.test(l) && last) last.kids.push(t); else branches.push({ t, kids: [] }); });
+      return mk(type, { center: sc.title, branches });
+    }
+    if (type === "verse") {      // "poet: name", then one line of the poem per line, optionally "line | translation"
+      let poet = ""; const lines = [];
+      c.code.filter((l) => l.trim()).forEach((l) => { const m = /^\s*poet\s*:\s*(.*)$/i.exec(l); if (m && !lines.length) poet = m[1].trim(); else { const [t, ...tr] = l.split("|"); lines.push({ t: t.trim(), tr: tr.join("|").trim() }); } });
+      return mk(type, { title: sc.title, poet, lines });
+    }
     if (WIN[type]) return mk(type, winParse(type, sc, c));
     if (PR[type]) return mk(type, promoParse(type, sc, c));
     if (ER[type]) return mk(type, elecParse(type, sc, c));
@@ -232,6 +245,9 @@
       case "demo": return `## ${d.title || ""}\n\`\`\`demo\n${d.steps || ""}\n\`\`\`${nar}`;
       case "er": return `## ${d.title}\n\`\`\`er\n${d.code}\n\`\`\`${nar}`;
       case "bits": return `## ${d.title}\n\`\`\`bits\nmode: ${d.mode}\nvalue: ${d.value}\nwidth: ${d.width}\nbase: ${d.base}\ntext: ${d.text}\nsigned: ${d.signed}\ndotted: ${d.dotted}\n\`\`\`${nar}`;
+      case "mindmap": return `## ${d.center}\n\`\`\`mindmap\n${(d.branches || []).map((x) => [`- ${x.t}`, ...(x.kids || []).filter(Boolean).map((k) => `  - ${k}`)].join("\n")).join("\n")}\n\`\`\`${nar}`;
+      case "verse": return `## ${d.title}\n\`\`\`verse\n${[d.poet ? `poet: ${d.poet}` : "", ...(d.lines || []).map((x) => (x.tr ? `${x.t} | ${x.tr}` : x.t))].filter(Boolean).join("\n")}\n\`\`\`${nar}`;
+      case "image": { const wanted = String(s.note || "").split("\n").find((l) => l.startsWith(PICTURE)); return `## ${d.title || ""}\n[[image${wanted ? ": " + wanted.slice(PICTURE.length) : ""}]]${d.caption ? "\n" + d.caption : ""}${nar}`; }
       case "layers": return `## ${d.title}\n\`\`\`layers\n${(d.items || []).map((x) => [x.n, x.d, x.e].join(" | ")).join("\n")}\n\`\`\`${nar}`;
       case "code": return `## ${d.title}\n\`\`\`${d.lang}\n${d.code}\n\`\`\`${nar}`;
       case "compare": return `## ${d.title}\n${(d.a.items || []).map((x) => `- ${x}`).join("\n")}\n---\n${(d.b.items || []).map((x) => `- ${x}`).join("\n")}${nar}`;
