@@ -10,6 +10,7 @@ from django.utils import timezone
 from unittest import mock
 
 from django.conf import settings
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
@@ -297,6 +298,31 @@ class BackupTests(TestCase):
         self.assertEqual((Project.objects.count(), Asset.objects.count()), (0, 0))
         self.upload(packed(json.dumps({**head, "assets": [asset], "projects": []})))
         self.assertEqual(Asset.objects.get().mime, "application/octet-stream")
+
+
+class BackupAccessTests(TestCase):
+    """Without a login, backup and restore answer only requests from this machine."""
+
+    def statuses(self, **meta):
+        return self.client.get("/api/backup/", **meta).status_code, self.client.post("/api/backup/restore/", **meta).status_code
+
+    def test_this_machine_is_served(self):
+        for addr in ("127.0.0.1", "127.8.8.8", "::1", "::ffff:127.0.0.1"):
+            self.assertEqual(self.statuses(REMOTE_ADDR=addr), (200, 400), addr)  # 400: no file was sent
+
+    def test_other_machines_are_refused(self):
+        for addr in ("192.168.1.20", "10.0.0.5", "2001:db8::1", "::ffff:192.168.1.20", "", "junk"):
+            self.assertEqual(self.statuses(REMOTE_ADDR=addr), (403, 403), addr)
+
+    def test_a_proxied_request_is_refused(self):
+        for header in ("HTTP_X_FORWARDED_FOR", "HTTP_X_REAL_IP", "HTTP_FORWARDED"):
+            self.assertEqual(self.statuses(REMOTE_ADDR="127.0.0.1", **{header: "203.0.113.9"}), (403, 403), header)
+
+    @override_settings(LOGIN_REQUIRED=True)
+    def test_with_login_on_the_account_decides(self):
+        self.assertEqual(self.statuses(REMOTE_ADDR="192.168.1.20"), (401, 401))
+        self.client.force_login(get_user_model().objects.create_user("owner", password="x"))
+        self.assertEqual(self.statuses(REMOTE_ADDR="192.168.1.20"), (200, 400))
 
 
 class AITests(TestCase):

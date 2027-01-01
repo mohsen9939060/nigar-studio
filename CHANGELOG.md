@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.21
+- Security: while login is off, /api/backup/ and restore answer only direct requests from this machine (403 otherwise, also through a proxy). With STUDIO_LOGIN_REQUIRED=1 nothing changes. Local use is unaffected. No migration.
+
 ## 1.23.20
 - New: mind map (```mindmap) and poem (```verse) work from text and survive "Edit as text".
 - New: `[[image: what to show]]` keeps the description in the speaker note, never on screen.
