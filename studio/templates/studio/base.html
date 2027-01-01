@@ -1,5 +1,5 @@
 {% load static %}<!doctype html>
-<html lang="{{ UI_HTML_LANG }}" dir="{{ UI_DIR }}" data-theme="{% if UI_THEME == 'dark' %}dark{% else %}light{% endif %}">
+<html lang="{{ UI_HTML_LANG }}" dir="{{ UI_DIR }}" data-theme="{% if UI_THEME == 'auto' %}light{% else %}{{ UI_THEME }}{% endif %}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,6 +11,7 @@
 (function(){var m="{{ UI_THEME }}";if(m==="auto"){m=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=m})();
 </script>
 <link rel="stylesheet" href="{% static 'studio/css/fonts.css' %}?v={{ V }}">
+<link rel="stylesheet" href="{% static 'studio/css/tokens.css' %}?v={{ V }}">
 <link rel="stylesheet" href="{% static 'studio/css/app.css' %}?v={{ V }}">
 {% block head %}{% endblock %}
 </head>

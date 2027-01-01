@@ -1,8 +1,8 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.20.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
-UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/dark/auto. Video themes: 18.
+Nigar Studio v1.21.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
 CI: GitHub Actions (.github/workflows/tests.yml). Repository: PUBLIC (owner decision, v1.11.0).
@@ -37,7 +37,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 8  Translate non-English comments (v1.17.0, v1.18.0)
 ✅ 9a Accessibility of the home page and dialogs (v1.19.0)
 ✅ 9b Accessibility of the editor (v1.20.0)
-⏳ 9c Design tokens + 5 UI themes (needs approval)
+✅ 9c Design tokens + 5 UI themes (v1.21.0)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -53,8 +53,14 @@ No open reproduced bugs. Risks:
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
 
+## Verification (stage 9c)
+Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
+at 420px, "match app" video theme resolves to hex colours.
+UNVERIFIED: editor appearance in each theme, manual use in a desktop browser.
+Deferred: component-level rgba/hex colours in app.css are not yet tokens.
+
 ## Verification (stage 9b)
-Passed: manage.py test (38); ci.sh (29/29 incl. editor_a11y); headless Chromium 1280px and 360px: no horizontal
+Passed: manage.py test (38); ci.sh (28/28 incl. editor_a11y); headless Chromium 1280px and 360px: no horizontal
 scroll, no script errors, Space presses a focused button.
 UNVERIFIED: screen reader, full manual keyboard pass, media picker and dialogs of the editor in a real browser.
 Deferred: off-screen drawers (narrow widths) stay in the Tab order; canvas elements cannot be selected by
@@ -105,13 +111,13 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 ## 6. Open questions
 1. Add a LICENSE (MIT / GPL-3.0 / none)?
 2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
-3. "5 themes" for the UI only (keeping 18 video themes)?
+3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
-## 7. NEXT STEP (needs "ok" and an answer to open question 3)
-Stage 9c (v1.21.0): central design tokens (hsl) and 5 UI themes (3 light, 1 dark grey, 1 free choice).
-Files: css/app.css (move colours to css/tokens.css), js/common.js, templates/studio/base.html, views/context
-that reads ns_theme. Video themes (18) stay unchanged.
-Done when: ci.sh and manage.py test are green, every theme passes 4.5:1 text contrast, "auto" still works.
+## 7. NEXT STEP (needs "ok")
+Stage 10 (v1.21.1): Windows/setup risk R2: setup.bat copies the placeholder secret key and ignores
+requirements-postgres.txt. Check the code first (stage 6 may have fixed part of it; then update section 5).
+Files: setup.bat, setup.sh, tools/env_setup.py.
+Done when: tests are green and the risk is fixed or removed from the list.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -127,3 +133,4 @@ Done when: ci.sh and manage.py test are green, every theme passes 4.5:1 text con
 - v1.18.0 (stage 8, batch 2): English-only comments everywhere.
 - v1.19.0 (stage 9a): accessibility of the home page and dialogs, a11y_ui test.
 - v1.20.0 (stage 9b): editor accessibility, overflow fix, editor_a11y test.
+- v1.21.0 (stage 9c): design tokens, 5 UI themes, theme_contrast test.

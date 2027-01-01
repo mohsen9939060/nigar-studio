@@ -1,26 +1,6 @@
 /* ===========================================================================
-   Nigar Studio — UI. Persian turquoise & saffron on deep ink. Light + dark. RTL-first (logical properties).
+   Nigar Studio — UI. Persian turquoise & saffron on deep ink. Colours live in tokens.css. RTL-first (logical properties).
    =========================================================================== */
-:root {
-  --bg: #eef2f8; --bg2: #e3e9f3; --panel: #ffffff; --panel2: #f5f7fb; --line: #d8dfec; --line2: #c5cee0;
-  --ink: #0f1b33; --muted: #5c6985; --faint: #8b97b0;
-  --primary: #087781; --primary-h: #066069; --primary-ink: #ffffff; --primary-soft: rgba(10, 143, 156, .12);
-  --accent: #e39b0e; --accent-soft: rgba(227, 155, 14, .16);
-  --danger: #d93a4a; --ok: #0f9d6a; --warn: #c97a00;
-  --shadow: 0 1px 2px rgba(16, 27, 51, .06), 0 8px 24px rgba(16, 27, 51, .08); --shadow-lg: 0 24px 70px rgba(16, 27, 51, .22);
-  --r1: 8px; --r2: 12px; --r3: 18px; --r4: 26px;
-  --ui: "Inter", "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif;
-  color-scheme: light;
-}
-:root[data-theme="dark"] {
-  --bg: #0a1020; --bg2: #0e1629; --panel: #111a2e; --panel2: #16213a; --line: #25324f; --line2: #324266;
-  --ink: #eaf0ff; --muted: #93a2c4; --faint: #6b7a9c;
-  --primary: #2dd4c0; --primary-h: #5fe3d3; --primary-ink: #04222a; --primary-soft: rgba(45, 212, 192, .14);
-  --accent: #f5b63a; --accent-soft: rgba(245, 182, 58, .16);
-  --danger: #ff6b81; --ok: #3ddc97; --warn: #f5b63a;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 28px rgba(0, 0, 0, .35); --shadow-lg: 0 24px 80px rgba(0, 0, 0, .6);
-  color-scheme: dark;
-}
 *, *::before, *::after { box-sizing: border-box; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--ui); -webkit-font-smoothing: antialiased; }

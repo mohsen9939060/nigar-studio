@@ -5,10 +5,11 @@
 
   // ---- language & theme ----------------------------------------------------------------------------------------------------------
   const LANGS = { fa: { dir: "rtl", html: "fa", name: "فارسی" }, ku: { dir: "rtl", html: "ckb", name: "کوردی" }, en: { dir: "ltr", html: "en", name: "English" } };
+  const THEMES = ["light", "sand", "sage", "dark", "dusk", "auto"];
   const cookie = (k, v) => { document.cookie = `${k}=${v};path=/;max-age=31536000;samesite=lax`; };
   const getCookie = (k) => (document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)")) || [])[1];
   const I = (NS.i18n = {
-    LANGS, lang: LANGS[getCookie("ns_lang")] ? getCookie("ns_lang") : "fa", theme: ["light", "dark", "auto"].includes(getCookie("ns_theme")) ? getCookie("ns_theme") : "auto", dict: NS.DICT || {}, subs: [],
+    LANGS, lang: LANGS[getCookie("ns_lang")] ? getCookie("ns_lang") : "fa", theme: THEMES.includes(getCookie("ns_theme")) ? getCookie("ns_theme") : "auto", dict: NS.DICT || {}, subs: [],
     t(key, vars) { const e = (NS.DICT || {})[key]; let s = e ? e[I.lang] || e.en || e.fa : key; if (vars) for (const k in vars) s = s.split("{" + k + "}").join(vars[k]); return s; },
     apply(root = document) {
       root.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = I.t(el.dataset.i18n)));
@@ -21,7 +22,7 @@
       if (!LANGS[l]) return; I.lang = l; cookie("ns_lang", l); const h = document.documentElement; h.lang = LANGS[l].html; h.dir = LANGS[l].dir; I.apply(); document.title = I.t("app_name") + (NS.pageTitle ? " — " + NS.pageTitle() : "");
       if (!silent) I.subs.forEach((f) => f(l));
     },
-    setTheme(m) { I.theme = m; cookie("ns_theme", m); const dark = m === "dark" || (m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches); document.documentElement.dataset.theme = dark ? "dark" : "light"; I.subs.forEach((f) => f(I.lang)); },
+    setTheme(m) { I.theme = m; cookie("ns_theme", m); const auto = m === "auto" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.dataset.theme = m === "auto" ? auto : m; I.subs.forEach((f) => f(I.lang)); },
     onChange(f) { I.subs.push(f); },
   });
   NS.t = I.t; NS.dir = () => LANGS[I.lang].dir;
@@ -106,8 +107,8 @@
   };
   /** language + theme switchers shared by every page */
   NS.switchers = () => {
-    const lang = h("button", { class: "btn btn-ghost btn-sm", tip: "language", onclick: (e) => NS.menu(e.currentTarget, Object.keys(LANGS).map((k) => ({ label: LANGS[k].name, onclick: () => I.setLang(k) }))) }, h("b", {}, LANGS[I.lang].name)), thm = h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "theme" }), upd = () => { lang.firstChild.textContent = LANGS[I.lang].name; thm.replaceChildren(NS.icon(document.documentElement.dataset.theme === "dark" ? "sun" : "moon")); };
-    thm.onclick = () => I.setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"); I.onChange(upd); upd(); return [lang, thm];
+    const lang = h("button", { class: "btn btn-ghost btn-sm", tip: "language", onclick: (e) => NS.menu(e.currentTarget, Object.keys(LANGS).map((k) => ({ label: LANGS[k].name, onclick: () => I.setLang(k) }))) }, h("b", {}, LANGS[I.lang].name)), thm = h("button", { class: "btn btn-ghost btn-icon btn-sm", tip: "theme" }), upd = () => { lang.firstChild.textContent = LANGS[I.lang].name; thm.replaceChildren(NS.icon(["dark", "dusk"].includes(document.documentElement.dataset.theme) ? "moon" : "sun")); };
+    thm.onclick = () => NS.menu(thm, THEMES.map((m) => ({ label: I.t("th_" + m), icon: m === I.theme ? "check" : null, onclick: () => I.setTheme(m) }))); I.onChange(upd); upd(); return [lang, thm];
   };
 
   // ---- API ----------------------------------------------------------------------------------------------------------------------------------

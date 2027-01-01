@@ -1,0 +1,108 @@
+/* Nigar Studio — design tokens: the only place where UI theme colours are defined.
+   Five themes: light, sand, sage (light) · dark (calm grey) · dusk (plum). "auto" resolves to light or dark. */
+:root {
+  --bg: hsl(217 35% 95%);
+  --bg2: hsl(217 33% 93%);
+  --panel: hsl(0 0% 100%);
+  --panel2: hsl(220 38% 97%);
+  --line: hsl(219 30% 88%);
+  --line2: hsl(219 28% 83%);
+  --ink: hsl(222 55% 13%);
+  --muted: hsl(221 20% 45%);
+  --faint: hsl(221 16% 62%);
+  --primary: hsl(185 88% 27%);
+  --primary-h: hsl(185 89% 22%);
+  --primary-ink: hsl(0 0% 100%);
+  --accent: hsl(39 85% 47%);
+  --danger: hsl(354 68% 48%);
+  --ok: hsl(157 83% 29%);
+  --warn: hsl(37 100% 39%);
+  --primary-soft: hsl(185 88% 27% / .14); --accent-soft: hsl(39 85% 47% / .16);
+  --shadow: 0 1px 2px hsl(222 55% 13% / 0.06), 0 8px 26px hsl(222 55% 13% / 0.08); --shadow-lg: 0 24px 72px hsl(222 55% 13% / 0.22);
+  color-scheme: light;
+}
+:root[data-theme="sand"] {
+  --bg: hsl(38 42% 94%);
+  --bg2: hsl(36 36% 90%);
+  --panel: hsl(40 60% 99%);
+  --panel2: hsl(40 45% 96%);
+  --line: hsl(34 28% 84%);
+  --line2: hsl(34 24% 77%);
+  --ink: hsl(24 30% 14%);
+  --muted: hsl(26 18% 38%);
+  --faint: hsl(28 12% 55%);
+  --primary: hsl(16 66% 39%);
+  --primary-h: hsl(16 68% 32%);
+  --primary-ink: hsl(0 0% 100%);
+  --accent: hsl(40 88% 45%);
+  --danger: hsl(354 70% 43%);
+  --ok: hsl(150 70% 27%);
+  --warn: hsl(32 95% 34%);
+  --primary-soft: hsl(16 66% 39% / .14); --accent-soft: hsl(40 88% 45% / .16);
+  --shadow: 0 1px 2px hsl(24 30% 14% / 0.06), 0 8px 26px hsl(24 30% 14% / 0.08); --shadow-lg: 0 24px 72px hsl(24 30% 14% / 0.22);
+  color-scheme: light;
+}
+:root[data-theme="sage"] {
+  --bg: hsl(120 18% 94%);
+  --bg2: hsl(125 16% 90%);
+  --panel: hsl(100 30% 99%);
+  --panel2: hsl(110 22% 96%);
+  --line: hsl(125 14% 83%);
+  --line2: hsl(125 13% 76%);
+  --ink: hsl(150 28% 12%);
+  --muted: hsl(145 10% 37%);
+  --faint: hsl(140 8% 54%);
+  --primary: hsl(158 60% 26%);
+  --primary-h: hsl(158 64% 21%);
+  --primary-ink: hsl(0 0% 100%);
+  --accent: hsl(42 82% 45%);
+  --danger: hsl(354 66% 44%);
+  --ok: hsl(150 70% 26%);
+  --warn: hsl(34 95% 33%);
+  --primary-soft: hsl(158 60% 26% / .14); --accent-soft: hsl(42 82% 45% / .16);
+  --shadow: 0 1px 2px hsl(150 28% 12% / 0.06), 0 8px 26px hsl(150 28% 12% / 0.08); --shadow-lg: 0 24px 72px hsl(150 28% 12% / 0.22);
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --bg: hsl(220 7% 11%);
+  --bg2: hsl(220 7% 13%);
+  --panel: hsl(220 7% 15%);
+  --panel2: hsl(220 7% 19%);
+  --line: hsl(220 7% 25%);
+  --line2: hsl(220 7% 32%);
+  --ink: hsl(220 14% 88%);
+  --muted: hsl(220 9% 66%);
+  --faint: hsl(220 7% 50%);
+  --primary: hsl(172 48% 56%);
+  --primary-h: hsl(172 52% 66%);
+  --primary-ink: hsl(180 60% 8%);
+  --accent: hsl(39 78% 60%);
+  --danger: hsl(352 80% 70%);
+  --ok: hsl(152 55% 55%);
+  --warn: hsl(39 78% 60%);
+  --primary-soft: hsl(172 48% 56% / .14); --accent-soft: hsl(39 78% 60% / .16);
+  --shadow: 0 1px 2px hsl(0 0% 0% / 0.4), 0 8px 26px hsl(0 0% 0% / 0.35); --shadow-lg: 0 24px 72px hsl(0 0% 0% / 0.6);
+  color-scheme: dark;
+}
+:root[data-theme="dusk"] {
+  --bg: hsl(265 30% 11%);
+  --bg2: hsl(265 28% 14%);
+  --panel: hsl(265 27% 16%);
+  --panel2: hsl(265 25% 21%);
+  --line: hsl(265 22% 28%);
+  --line2: hsl(265 22% 36%);
+  --ink: hsl(270 40% 93%);
+  --muted: hsl(262 18% 72%);
+  --faint: hsl(262 12% 55%);
+  --primary: hsl(326 78% 72%);
+  --primary-h: hsl(326 82% 80%);
+  --primary-ink: hsl(326 60% 10%);
+  --accent: hsl(42 92% 64%);
+  --danger: hsl(354 90% 72%);
+  --ok: hsl(158 60% 58%);
+  --warn: hsl(42 92% 64%);
+  --primary-soft: hsl(326 78% 72% / .14); --accent-soft: hsl(42 92% 64% / .16);
+  --shadow: 0 1px 2px hsl(0 0% 0% / 0.4), 0 8px 26px hsl(0 0% 0% / 0.35); --shadow-lg: 0 24px 72px hsl(0 0% 0% / 0.6);
+  color-scheme: dark;
+}
+:root { --r1: 8px; --r2: 12px; --r3: 18px; --r4: 26px; --ui: "Inter", "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif; }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.21.0
+- Five UI themes (light, sand, sage, dark grey, dusk) plus auto, chosen from a menu; the 18 video themes are unchanged.
+- UI theme colours moved to css/tokens.css (hsl). Dark mode is now a calm grey instead of navy.
+- New test: theme_contrast.
+
 ## 1.20.0
 - Editor accessibility: Space/Enter work on focused controls; panel headers, media items and timeline blocks are keyboard operable; field labels, toggle states, seek bar and zoom slider are named; focus survives re-renders; 44px targets on touch/narrow screens.
 - Fixed horizontal page overflow of the editor (1280px and 360px).

@@ -40,9 +40,17 @@
     blueprint: N("نقشه‌ی فنی", "نەخشەی تەکنیکی", "Blueprint"), chalk: N("گچ", "تەباشیر", "Chalk"), bokeh: N("بوکه", "بۆکە", "Bokeh"), ripple: N("موج حلقوی", "شەپۆلی بازنەیی", "Ripple"), gradient: N("گرادیان", "گرادیەنت", "Gradient"), solid: N("ساده", "سادە", "Solid"),
   };
 
+  /** "hsl(h s% l%)" → "#rrggbb", because the canvas colour helpers work on hex; other values pass through */
+  function toHex(c) {
+    const m = /^hsl\(\s*([\d.]+)\s+([\d.]+)%\s+([\d.]+)%\s*\)$/.exec(c);
+    if (!m) return c;
+    const h = +m[1], l = m[3] / 100, a = (m[2] / 100) * Math.min(l, 1 - l);
+    const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); };
+    return "#" + f(0) + f(8) + f(4);
+  }
   /** "match app theme": reads the studio UI's CSS variables */
   function appTheme() {
-    const cs = getComputedStyle(document.documentElement), v = (n, d) => (cs.getPropertyValue("--" + n).trim() || d);
+    const cs = getComputedStyle(document.documentElement), v = (n, d) => toHex(cs.getPropertyValue("--" + n).trim() || d);
     const bg = v("bg", "#f4f7fc"), dark = NS.luma(bg) < 0.3;
     return T("app", N("همرنگ برنامه", "هاوڕەنگی بەرنامە", "Match app"), dark, bg, v("panel2", bg), v("ink", "#111"), v("muted", "#667"), v("primary", "#0a8f9c"), v("accent", "#e39b0e"), "mesh", "vazir", "vazir", { surface: v("panel", "#fff"), line: v("line", "#ccd") });
   }
