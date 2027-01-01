@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.11
+- CI: new check_comments test fails on Persian or Kurdish comments and docstrings (dev-only dependency: acorn).
+- Translated two comment lines in requirements.txt that the 1.23.10 check had missed.
+
 ## 1.23.10
 - Docs only: checked all code comments and docstrings; none are written in Persian or Kurdish. Risk R5 removed. Fixed the old version number in the title of docs/Manual.html.
 

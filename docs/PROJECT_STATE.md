@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.10: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.11: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -50,7 +50,8 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 19 Risk R15: asset references are walked without recursion (v1.23.7)
 ✅ 20 Risk R6: the home page counts scene types from the engine (v1.23.8)
 ✅ 21 Risk R16: guide and README list all scene types (v1.23.9)
-✅ 22 Risk R5: comment language checked, nothing left to translate (v1.23.10)
+✅ 22 Risk R5: comment language checked (v1.23.10; missed 2 lines, fixed in 23)
+✅ 23 CI check for comment language, tools/test/check_comments.js (v1.23.11)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -106,19 +107,15 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 23 (v1.23.11, proposed): keep R5 closed with an automatic check.
-Files: new tools/test/check_comments.js, tools/test/ci.sh, tools/test/package.json (dev-only parser: needs approval).
-Tasks: fail on Persian/Kurdish sentences in comments and docstrings (JS, Python, CSS, HTML, shell, bat, yml);
-allow the existing native language names and numeral samples.
-Done when: the check passes on the current tree and fails on a planted Persian comment.
-Alternative (R4): a list of unused files left by deleted projects, with confirmed cleanup.
-Verified in stage 22: Pygments scan of 184 files (3 hits) and acorn parse of 107 JS files (2 of the same hits);
-all 3 are English sentences quoting language names or numerals. Count of non-English comments: 0.
-Also manage.py test (52), ci.sh (29/29). UNVERIFIED: GitHub Actions; Latin-script (romanised)
-Persian was not searched for.
+Stage 24 (v1.23.12, R4): find media files that no database row refers to (left by deleted projects).
+Files: new studio/management/commands/ command, studio/tests.py. Read models.py and the delete view first and
+confirm that R4 still describes the code.
+Tasks: dry run by default (list and total size); deletion only with an explicit flag. No UI, no migration.
+Done when: tests show that referenced files are never listed or deleted.
+Verified in stage 23: check_comments (self-test included, 179 files, 0 hits; it failed on a planted comment),
+ci.sh (30/30), manage.py test (52). UNVERIFIED: GitHub Actions; romanised Persian is not detected.
 ## 8. CHANGELOG
-- v1.10.0 (stage 1): added docs; no code change.
-- v1.10.1 (stage 2): pruning of auto versions, safe .nigar import, export test on fresh clone, 26 tests.
+- v1.10.x: see CHANGELOG.md.
 - v1.11.0 (stage 3): GitHub Actions, ci.sh, public-repository hardening.
 - v1.12.0 (stage 4a): full backup/restore API, 29 Django tests.
 - v1.12.1: fixed B5 (asset content-type allow-list), 30 Django tests.
@@ -147,3 +144,4 @@ Persian was not searched for.
 - v1.23.8 (stage 20): scene-type count on the home page taken from the engine.
 - v1.23.9 (stage 21): full scene list in the guide, drift checked by check_catalog.
 - v1.23.10 (stage 22): comment-language check, docs only.
+- v1.23.11 (stage 23): check_comments in CI, requirements.txt comments translated.

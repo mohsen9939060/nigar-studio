@@ -1,5 +1,5 @@
 Django>=5.0,<7
 whitenoise>=6.6
 gunicorn>=21.2
-# ئارەزوومەندانە / optional / اختیاری:
-#   edge-tts>=6.1      ← دەنگی خۆکار (TTS) / auto voice / صدای خودکار
+# Optional:
+#   edge-tts>=6.1      <- automatic voice (TTS)
