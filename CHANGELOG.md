@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.15
+- Docs only: RULES.md now requires updating docs/SCENE_SYNTAX.md automatically after every visible or audible change.
+
 ## 1.23.14
 - docs/SCENE_SYNTAX.md is complete: Windows, promo and electronics scenes added (53 types). CI also checks their inner scripts.
 

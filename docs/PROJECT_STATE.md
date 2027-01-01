@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.14: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.15: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -104,7 +104,7 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 27 (v1.23.15, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
+Stage 27 (v1.23.16, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
 Files: studio/views.py, studio/middleware.py, config/settings.py, studio/tests.py. Check the current
 behaviour first. No UI change for local use.
 Done when: tests show local requests work and a remote address gets 403.
@@ -145,3 +145,4 @@ UNVERIFIED: a full text written by a fresh chat from the guide; manual browser u
 - v1.23.12 (stage 24): asset2/bgAsset fix, cleanup_media, 57 Django tests.
 - v1.23.13 (stage 25): SCENE_SYNTAX.md part 1, scene_syntax test.
 - v1.23.14 (stage 26): SCENE_SYNTAX.md part 2.
+- v1.23.15: rule: SCENE_SYNTAX.md is updated automatically (docs only).
