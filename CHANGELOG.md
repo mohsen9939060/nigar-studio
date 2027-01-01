@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.14
+- docs/SCENE_SYNTAX.md is complete: Windows, promo and electronics scenes added (53 types). CI also checks their inner scripts.
+
 ## 1.23.13
 - New: docs/SCENE_SYNTAX.md (part 1) explains the "From text" syntax, so that an assistant can write a whole video. CI runs its examples through the parser (tools/test/scene_syntax.js).
 - Rule added: every new feature or scene type must work from text.

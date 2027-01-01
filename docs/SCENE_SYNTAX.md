@@ -1,4 +1,4 @@
-# Nigar Studio: "From text" syntax (part 1: basics, teaching, IT)
+# Nigar Studio: "From text" syntax (basics, teaching, IT, Windows, promo, electronics)
 
 Give this whole file to Claude in a new chat, then ask, for example:
 «با این قواعد یک فیلم آموزشی ۳ دقیقه‌ای دربارهٔ لینوکس به فارسی بنویس.»
@@ -234,5 +234,271 @@ key Ctrl+S | Save the file
 ```
 ````
 
-## Not in this file yet
-Part 2 will cover the Windows, electronics and promo scenes. Do not use them until then.
+## Block scenes with options
+In the blocks below, `key: value` lines are options, and each scene starts with `## Heading` (its title).
+Write the narration of a block scene on `//` lines AFTER the closing ```, never inside the block.
+
+**Always write these options.** An omitted one is filled with the app's sample content, which would appear in
+the video:
+- windialog: `title`, `message`, `detail`, `buttons` (write `detail:` with nothing after it for no detail).
+- winpath: `path`, `alt` (`alt:` empty for no shortcut).
+- component: `part`, `sym`, `ohms`. resistorcode: `ohms`, `tol`. ohm: the two known values.
+- scope: `freq`, `amp`. prefixes: `value`. bits: `text` when `mode: text`.
+
+## Windows scenes
+`ver` is "11" or "10". `screen`: desktop, start, search, quick, context, filemenu, run, settings, explorer,
+taskmgr. `page` (settings only): home, display, personalization, network, update.
+
+Tutorial with a moving cursor (3-8 steps): `click`, `dblclick`, `rclick`, `highlight`, `type @name "text"`,
+`key Win+R`, `wait 1`, `say | note`, `screen <screen> [page]` (changes the screen after a click). Elements are
+addressed by name, and the name must exist on the current screen:
+taskbar @start @search @taskview @widgets @explorer @edge @tray @wifi @volume @battery @clock @recyclebin @thispc;
+start menu @startsearch @pinned @recommended @user @power @app_settings @app_notepad @app_calculator;
+settings @settings_search @nav_system @nav_network @nav_personalization @nav_apps @nav_update @card_display
+@card_storage @check_updates @scale @resolution; explorer @addressbar @ex_search @ex_new @ex_copy @ex_paste
+@ex_rename @ex_delete @item1..@item8; context menu @ctx_new @ctx_refresh @ctx_display @ctx_personalize;
+run @run_input @run_ok @run_cancel; task manager @tm_processes @tm_performance @tm_startup @tm_endtask.
+
+Labelled screen (`@name | label`, 4-7 lines) and keyboard shortcuts (`keys | meaning`, `# Section`):
+
+````nigar types=title,winscreen,winanatomy,winkeys
+# Windows basics
+
+## Open Settings
+```winscreen
+ver: 11
+screen: desktop
+click @start | Open the Start menu
+screen start
+click @app_settings | Open Settings
+screen settings home
+highlight @nav_system | System settings are here
+```
+// Open Start, then Settings, and look at System.
+
+## Parts of the taskbar
+```winanatomy
+ver: 11
+screen: desktop
+@start | Start button
+@search | Search
+@explorer | File Explorer
+@clock | Time and date
+```
+
+## Shortcuts
+```winkeys
+# Windows
+Win+E | Open File Explorer
+Win+D | Show the desktop
+Win+L | Lock the computer
+Win+I | Open Settings
+```
+````
+
+"Where to find it" (`path` with `>`, optional `alt` shortcut) and a dialog. Dialog `kind`: warning, error,
+info, question, uac. Note lines: `title`, `icon`, `message`, `detail`, `button 1`, `button 2`.
+
+````nigar types=title,winpath,windialog
+# Where and what
+
+## Screen scale
+```winpath
+ver: 11
+path: Settings > System > Display > Scale
+alt: Win+I
+```
+
+## A permission prompt
+```windialog
+ver: 11
+kind: uac
+title: User Account Control
+message: Do you want to allow this app to make changes?
+detail:
+buttons: Yes|No
+message | Read which app is asking
+button 1 | Allow only apps you trust
+button 2 | Refuse if unsure
+```
+````
+
+## Promo scenes
+For advertising a product. Never invent reviews, ratings, prices or statistics.
+
+- devices: `device` phone, tablet, laptop, desktop, multi; `platform` android, windows, linux, mac, web, none;
+  `caption`.
+- features: 2-9 lines `emoji | name | short line`.
+- kinetic: 2-6 lines of 1-4 words, `**word**` highlights; `style` mix, slam, slide, zoom, rise.
+- logoreveal: heading = name; `tagline`.
+- platforms: `app`, `platforms: android, windows, linux, mac, web`.
+- pricing: `cur`; 1-4 lines `name | price | period | feature; feature | *` (`*` = popular).
+- reviews: `rating`, `count`; lines `quote | who | role`.
+- launch: `count` (1-10), `reveal`, `sub`, `url`.
+- download: heading = app name; `sub`, `ver`, `url`, `platforms`.
+
+````nigar types=title,kinetic,logoreveal,devices,features,platforms,pricing,reviews,launch,download
+# My app
+
+## Hook
+```kinetic
+style: slam
+Tired of **slides**?
+Meet **Nigar**
+```
+
+## Nigar
+```logoreveal
+tagline: Videos from text
+```
+
+## On your screen
+```devices
+device: laptop
+platform: linux
+caption: A simple editor
+```
+
+## Features
+```features
+🎬 | Scenes | Build videos quickly
+🗣 | Narration | Add your voice
+```
+
+## Everywhere
+```platforms
+app: Nigar
+platforms: windows, linux, web
+```
+
+## Plans
+```pricing
+cur: $
+Free | 0 | mo | All basics; No account | *
+```
+
+## Example review (replace with a real one)
+```reviews
+rating: 5
+count: 1
+Write the real quote here | Real name | Role
+```
+
+## Launch
+```launch
+count: 3
+reveal: Out now!
+url: example.com
+```
+
+## Nigar
+```download
+sub: Free and open
+ver: 1.0
+url: example.com
+platforms: windows, linux
+```
+````
+
+## Electronics scenes
+Lines starting with `- ` are the short facts shown on screen.
+
+- component: `part` (resistor, ceramiccap, ecap, inductor, led, diode, zener, bjt, dip, relay, fuse, buzzer,
+  pot, ldr, ntc, transformer, motor, arduino, heatsink), `sym`, `ohms`, `what`, `formula`; spec lines `name | value`.
+- resistorcode: `ohms` (like 4.7k), `tol` 1, 2, 5, 10, `five: true` for 5 bands.
+- ohm: `solve` I, V, R or P, and the two known values among `v`, `i`, `r` (20m = 0.02).
+- scope: `wave` sine, square, triangle, saw, pwm, half, full, ripple, charge, discharge; `freq`, `amp`, `duty`.
+- gates: `gate` and, or, not, nand, nor, xor, xnor, buf.
+- meter: `mode` dcv, acv, dca, ohm, cont, diode; `reading`, `object`.
+- pinout: `chip` ne555, lm741, lm358, hc00, hc04, l293d, cd4017, bc547, l7805; `focus: 2,6`.
+- breadboard: `mode` anatomy or led.
+- symbols: `set` basic, passive, semis, sources, switches, gates.
+- prefixes: `value`, `unit`, `focus` (k, M, m, µ, n, p, G).
+- circuit: one statement per line on a grid (x right, y down). Two-terminal part:
+  `name kind x1,y1 x2,y2 "label"` (dcsource, resistor, capacitor, led, diode, switch, lamp, ...).
+  `wire x,y x,y`, `flow x,y x,y ...` (moving current), `gnd x,y`. Keep it to 4-8 parts, straight lines only.
+
+````nigar types=title,component,resistorcode,circuit,ohm,scope
+# Electronics
+
+## LED
+```component
+part: led
+sym: led
+ohms:
+what: A diode that gives light
+Voltage | 2 V
+- Current flows one way
+```
+
+## Colour code
+```resistorcode
+ohms: 4.7k
+tol: 5
+```
+
+## LED circuit
+```circuit
+B1 dcsource 1,1 1,5 "9V"
+R1 resistor 1,1 5,1 "470Ω"
+D1 led 5,1 5,5
+wire 5,5 1,5
+flow 1,1 5,1 5,5 1,5 1,1
+- The resistor limits the current
+```
+
+## Ohm's law
+```ohm
+solve: I
+v: 9
+r: 470
+```
+
+## A signal
+```scope
+wave: pwm
+freq: 1k
+amp: 5
+duty: 25
+```
+````
+
+````nigar types=title,gates,meter,pinout,breadboard,symbols,prefixes
+# Tools
+
+## AND gate
+```gates
+gate: and
+- Both inputs must be on
+```
+
+## Measuring
+```meter
+mode: dcv
+reading: 9.12
+- Red probe to plus
+```
+
+## The 555 timer
+```pinout
+chip: ne555
+focus: 2,6
+```
+
+## Breadboard
+```breadboard
+mode: anatomy
+```
+
+## Symbols
+```symbols
+set: basic
+```
+
+## Prefixes
+```prefixes
+value: 4700
+unit: Ω
+focus: k
+```
+````
