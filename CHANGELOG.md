@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.8
+- Fixed: the home page said 35 scene types (23 in the fallback text); the engine has 62. The number is now counted from the engine.
+
 ## 1.23.7
 - Fixed: one very deeply nested project saved by an older version made the whole full backup impossible to restore. No migration.
 - Fixed: a file used only by such a project could be deleted without a warning.

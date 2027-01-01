@@ -17,6 +17,12 @@ const check = (name, ok) => { console.log((ok ? "ok   " : "FAIL ") + name); if (
   for (let i = 0; i < 200 && !d.querySelector("#projs .empty"); i++) await sleep(50);
   const key = (k, shiftKey = false) => d.activeElement.dispatchEvent(new w.KeyboardEvent("keydown", { key: k, shiftKey, bubbles: true, cancelable: true }));
 
+  const title1 = () => d.querySelector("#f-types").textContent, total = Object.keys(w.NS.SCENES).length;
+  for (const l of ["fa", "ku", "en"]) {
+    w.NS.i18n.setLang(l);
+    check(`scene-type count matches the engine (${l}: ${title1()})`, title1().includes(w.NS.digits(total, l)));
+  }
+  w.NS.i18n.setLang("fa");
   check("import is a real button", d.querySelector("#btn-import").tagName === "BUTTON");
   check("search and sort are named", ["#q", "#sort"].every((s) => d.querySelector(s).getAttribute("aria-label")));
 

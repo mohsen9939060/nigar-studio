@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.23.7: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.8: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -49,6 +49,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 17 Rest of risk R13: old NaN/Infinity rows are served and exported as valid JSON (v1.23.5)
 ✅ 18 Risk R8: very deeply nested JSON is rejected (v1.23.6)
 ✅ 19 Risk R15: asset references are walked without recursion (v1.23.7)
+✅ 20 Risk R6: the home page counts scene types from the engine (v1.23.8)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -57,10 +58,9 @@ No open reproduced bugs. Risks:
 - R3 .nigar is per project only; version history and unused assets are not included.
 - R4 Deleting a project keeps its files (asset deletion is now protected).
 - R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
-- R6 home.html fallback text says "23 scene types" (i18n may override; UNVERIFIED).
+- R16 README.md and the guide (tools/build_guide.py) still say 35 scene types; the engine registers 62.
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
-
 ## Verification (stage 9c)
 Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
 at 420px, "match app" video theme resolves to hex colours.
@@ -75,8 +75,7 @@ Deferred: off-screen drawers (narrow widths) stay in the Tab order; canvas eleme
 keyboard; desktop controls stay under 44px (dense layout, 44px only for touch/narrow).
 
 ## Verification (stage 9a)
-Passed: manage.py test (38); ci.sh (27/27 incl. a11y_ui); headless Chromium 360px, fa and en, home page and
-new-project dialog: no horizontal scroll, controls at least 44px high.
+Passed: manage.py test (38); ci.sh (27/27 incl. a11y_ui); headless Chromium 360px, fa and en, home page and new-project dialog: no horizontal scroll, controls at least 44px high.
 UNVERIFIED: a real screen reader, manual keyboard pass in a desktop browser, GitHub Actions run.
 Deferred findings: the language button's accessible name is "Language", not the visible name; editor not audited.
 
@@ -114,10 +113,10 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 20 (v1.23.8): risk R6: the home page fallback text may state a wrong scene-type count. Verify first.
-Files: templates/studio/home.html, static/studio/js/i18n.js (read), engine registry (count only).
-Done when: the shown number matches the engine, or the risk is removed as not real.
-Verified in stage 19: manage.py test (52), check, makemigrations --check, ci.sh (29/29).
+Stage 21 (v1.23.9): risk R16: README and guide describe 35 scene types; document all registered ones.
+Files: tools/build_guide.py, README.md, engine scene files (read). Rebuild the guide with build_guide.py.
+Done when: counts and the guide's scene list match the engine registry.
+Verified in stage 20: manage.py test (52), ci.sh (29/29), home page count in fa/ku/en (jsdom).
 UNVERIFIED: GitHub Actions, manual use in a real browser.
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -147,3 +146,4 @@ UNVERIFIED: GitHub Actions, manual use in a real browser.
 - v1.23.5 (stage 17): old NaN/Infinity rows readable again, 48 Django tests.
 - v1.23.6 (stage 18): nesting depth limit, 50 Django tests.
 - v1.23.7 (stage 19): deep old rows restore and stay protected, 52 Django tests.
+- v1.23.8 (stage 20): scene-type count on the home page taken from the engine.

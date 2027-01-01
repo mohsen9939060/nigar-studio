@@ -68,6 +68,9 @@
     NS.i18n.onChange(bkDraw);
   }
 
+  // Counted from the engine registry, so the number stays right when scene types are added.
+  function typeCount() { NS.$("#f-types").textContent = t("f1_t", { n: NS.digits(Object.keys(NS.SCENES).length, NS.i18n.lang) }); }
+
   NS.boot(() => {
     initBackup();
     NS.$("#switchers").append(...NS.switchers());
@@ -75,7 +78,7 @@
     NS.$("#btn-import").onclick = () => NS.$("#imp-file").click();
     NS.$("#q").oninput = draw; NS.$("#sort").onchange = draw;
     NS.$("#imp-file").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; const fd = new FormData(); fd.append("file", f); try { const r = await NS.api("/api/projects/import/", { form: fd }); location.href = "/p/" + r.id + "/"; } catch (er) { NS.toast(NS.err(er), "err"); } e.target.value = ""; };
-    NS.i18n.onChange(() => { tplCards(); draw(); NS.$("#foot").textContent = t("footer"); }); tplCards(); NS.$("#foot").textContent = t("footer");
+    NS.i18n.onChange(() => { typeCount(); tplCards(); draw(); NS.$("#foot").textContent = t("footer"); }); typeCount(); tplCards(); NS.$("#foot").textContent = t("footer");
     NS.fontsReady && NS.fontsReady(["vazir"]); load();
   });
 })();
