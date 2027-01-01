@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.21.2: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.21.3: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -38,12 +38,13 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 9a Accessibility of the home page and dialogs (v1.19.0)
 ✅ 9b Accessibility of the editor (v1.20.0)
 ✅ 9c Design tokens + 5 UI themes (v1.21.0)
+✅ 10 Checked risk R2: already fixed in stage 6, removed (v1.21.3, docs only)
+⏳ 11 Windows check of setup.bat in GitHub Actions (needs approval)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
 - R1 DJANGO_DEBUG defaults to 1; login off by default, so anyone who reaches the server can download all data
   through /api/backup/. Never expose as-is to a network.
-- R2 setup.bat copies the placeholder secret key and ignores requirements-postgres.txt.
 - R3 .nigar is per project only; version history and unused assets are not included.
 - R4 Deleting an asset does not check whether projects use it; deleting a project keeps its files.
 - R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
@@ -113,11 +114,12 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
-## 7. NEXT STEP (needs "ok")
-Stage 10 (v1.21.3): Windows/setup risk R2: setup.bat copies the placeholder secret key and ignores
-requirements-postgres.txt. Check the code first (stage 6 may have fixed part of it; then update section 5).
-Files: setup.bat, setup.sh, tools/env_setup.py.
-Done when: tests are green and the risk is fixed or removed from the list.
+## 7. NEXT STEP (needs "ok": changes .github/workflows)
+Stage 11 (v1.22.0): a windows-latest job that runs setup.bat on a clean checkout (stdin from NUL so `pause`
+does not block), checks that .env has a generated key, runs setup.bat again (.env unchanged), then runs
+manage.py test inside .venv.
+Files: .github/workflows/tests.yml.
+Done when: the owner confirms a green run on GitHub.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -136,3 +138,4 @@ Done when: tests are green and the risk is fixed or removed from the list.
 - v1.21.0 (stage 9c): design tokens, 5 UI themes, theme_contrast test.
 - v1.21.1: added LICENSE (GPL-3.0-or-later).
 - v1.21.2: copyright holder added to README.
+- v1.21.3 (stage 10): docs only, stale risk R2 removed.

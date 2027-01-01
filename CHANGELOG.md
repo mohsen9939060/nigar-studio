@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.3
+- Docs only: removed the stale setup.bat risk (R2), already fixed in 1.15.0.
+
 ## 1.21.2
 - Added the copyright holder to README: Mohsen Mohamadian (mohsen9939060).
 
