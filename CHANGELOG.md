@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.1
+- Added LICENSE: project code is GPL-3.0-or-later (owner decision). Bundled fonts and mediabunny keep their own licenses.
+
 ## 1.21.0
 - Five UI themes (light, sand, sage, dark grey, dusk) plus auto, chosen from a menu; the 18 video themes are unchanged.
 - UI theme colours moved to css/tokens.css (hsl). Dark mode is now a calm grey instead of navy.

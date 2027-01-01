@@ -1,4 +1,4 @@
-# استودیو نگار · ستۆدیۆی نیگار · Nigar Studio — v1.21.0
+# استودیو نگار · ستۆدیۆی نیگار · Nigar Studio — v1.21.1
 
 استودیوی همه‌فن‌حریف ساخت **ویدیوی آموزشی و ارائه** — مستقل، سه‌زبانه (فارسی · کردی سورانی · English)، ساخته‌شده با **Django + HTML/CSS/JS** و **SQLite یا PostgreSQL**.
 این پروژه از «استودیوی ارائه»ی پروژه‌ی Wishenigar جدا شده و از پایه بازطراحی و بسیار گسترش یافته است (از یک ابزار مخصوص واژه‌نامه به یک استودیوی عمومی).
@@ -114,7 +114,7 @@ node winlib.js                           # شبیه‌ساز ویندوز + صح
 - ویرایش هم‌زمان چندنفره ندارد (پروژه‌ها تک‌کاربره‌اند؛ با `STUDIO_LOGIN_REQUIRED` فقط دسترسی را محدود می‌کنید).
 
 ## مجوزها
-کد پروژه: متعلق به شما. فونت‌ها: OFL / DejaVu (متن‌ها در `studio/static/studio/fonts/LICENSES.txt`). کتابخانه‌ی کدگذار ویدیو **mediabunny** (MPL-2.0) بدون تغییر در `static/studio/vendor/mediabunny/` همراه آمده است.
+کد پروژه: **GPL-3.0-or-later** (متن کامل در `LICENSE`). فونت‌ها: OFL / DejaVu (متن‌ها در `studio/static/studio/fonts/LICENSES.txt`). کتابخانه‌ی کدگذار ویدیو **mediabunny** (MPL-2.0) بدون تغییر در `static/studio/vendor/mediabunny/` همراه آمده است.
 
 ---
 

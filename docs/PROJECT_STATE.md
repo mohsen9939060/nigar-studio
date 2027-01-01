@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.21.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.21.1: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -109,12 +109,12 @@ Python 3.14 / Ubuntu 26, PostgreSQL, gunicorn production run, real AI and TTS, m
 visual *_shots.js checks, Kurdish wording, AI model name default.
 
 ## 6. Open questions
-1. Add a LICENSE (MIT / GPL-3.0 / none)?
+1. (answered) License: GPL. Applied as GPL-3.0-or-later (v1.21.1).
 2. Are docs/RULES.md and PROJECT_STATE.md fine to be public?
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 10 (v1.21.1): Windows/setup risk R2: setup.bat copies the placeholder secret key and ignores
+Stage 10 (v1.21.2): Windows/setup risk R2: setup.bat copies the placeholder secret key and ignores
 requirements-postgres.txt. Check the code first (stage 6 may have fixed part of it; then update section 5).
 Files: setup.bat, setup.sh, tools/env_setup.py.
 Done when: tests are green and the risk is fixed or removed from the list.
@@ -134,3 +134,4 @@ Done when: tests are green and the risk is fixed or removed from the list.
 - v1.19.0 (stage 9a): accessibility of the home page and dialogs, a11y_ui test.
 - v1.20.0 (stage 9b): editor accessibility, overflow fix, editor_a11y test.
 - v1.21.0 (stage 9c): design tokens, 5 UI themes, theme_contrast test.
+- v1.21.1: added LICENSE (GPL-3.0-or-later).
