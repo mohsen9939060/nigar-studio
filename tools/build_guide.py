@@ -4,12 +4,12 @@ Builds GUIDE.html — ONE self-contained file (fonts, CSS, JS inside), 3 languag
 light + dark theme. Run:  python tools/build_guide.py
 Also copies it into studio/static/studio/guide/guide.html, so the app serves it at /guide/.
 """
-import base64, html, re, sys
+import base64, html, json, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = ROOT / "studio" / "static" / "studio" / "fonts"
-VERSION = "1.23.8"
+VERSION = "1.23.9"
 LANGS = ["fa", "ku", "en"]
 
 
@@ -114,7 +114,17 @@ sec("outline", T("متن ← ویدیو", "دەق ← ڤیدیۆ", "Text → vid
     CODE("# Photosynthesis\nThe secret of plant food\n// Hi! Today we'll see how plants make food.\n\n## Three steps\n1. Absorb light — chlorophyll captures sunlight\n2. Convert — water and CO2 become sugar\n3. Release — oxygen goes into the air\n\n## Quiz\n?? Which gas is released?\n- Carbon dioxide\n- *Oxygen\n- Nitrogen", "markdown"),
     NOTE(T("هر زمان می‌توانید در تب «پروژه» ← «ویرایش به‌صورت متن» کل ویدیو را به متن برگردانید، ویرایش کنید و دوباره بسازید.", "هەر کاتێک دەتوانیت لە تابی «پڕۆژە» ← «دەستکاری وەک دەق» هەموو ڤیدیۆکە بگۆڕیت بۆ دەق، دەستکاری بکەیت و دووبارە دروستی بکەیتەوە.", "At any time, Project tab → “Edit as text” turns the whole video back into text; edit it and rebuild.")))
 
-sec("scenes", T("۳۵ نوع صحنه", "٣٥ جۆر دیمەن", "The 35 scene types"),
+# Written by tools/test/check_catalog.js from the engine registry, which also fails CI when it is out of date.
+SCENE_INDEX = json.loads((Path(__file__).resolve().parent / "scene_index.json").read_text(encoding="utf-8"))
+N_SCENES = str(sum(len(g["scenes"]) for g in SCENE_INDEX))
+N_FA = N_SCENES.translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹"))
+N_KU = N_SCENES.translate(str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩"))
+SCENE_ROWS = [[T(g["name"]["fa"], g["name"]["ku"], g["name"]["en"]),
+               T(*("، ".join(s[l] for s in g["scenes"]) for l in ("fa", "ku")), ", ".join(s["en"] for s in g["scenes"]))]
+              for g in SCENE_INDEX]
+
+sec("scenes", T(f"{N_FA} نوع صحنه", f"{N_KU} جۆر دیمەن", f"The {N_SCENES} scene types"),
+    TABLE([T("گروه", "گرووپ", "Group"), T("همه‌ی صحنه‌ها", "هەموو دیمەنەکان", "All scenes")], SCENE_ROWS),
     TABLE([T("صحنه", "دیمەن", "Scene"), T("برای چه کاری", "بۆ چی", "Best for")], [
         ["T  " + "title", T("عنوان با ظاهر باشکوه و زیرعنوان", "ناونیشان بە ڕواڵەتی شکۆدار و ژێرناونیشان", "Opening title with subtitle and author line")], ["§  section", T("جداکننده‌ی بخش با عدد بزرگ", "جیاکەرەوەی بەش بە ژمارەی گەورە", "Chapter divider with a big number")],
         ["☰  bullets", T("نکات با ۴ سبک: نقطه، شماره، تیک، کارت؛ موارد قبلی کم‌رنگ می‌شوند", "خاڵەکان بە ٤ شێواز؛ ئەوانەی پێشوو کاڵ دەبنەوە", "Points in 4 styles; earlier ones dim to focus attention")], ["¶  text", T("متن ساده، جمله‌ی بزرگ یا کادر نکته؛ **تأکید** و ==هایلایت==", "دەقی ئاسایی، ڕستەی گەورە یان چوارچێوەی تێبینی؛ **جەخت** و ==هایلایت==", "Plain text, big statement or callout; **bold** and ==highlight==")],

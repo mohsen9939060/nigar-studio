@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.23.9
+- Docs: the guide and README now say 62 scene types, and the guide lists all of them by group. The list comes from tools/scene_index.json, which CI checks against the engine.
+
 ## 1.23.8
 - Fixed: the home page said 35 scene types (23 in the fallback text); the engine has 62. The number is now counted from the engine.
 

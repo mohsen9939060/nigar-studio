@@ -1,0 +1,455 @@
+[
+ {
+  "name": {
+   "fa": "متن",
+   "ku": "دەق",
+   "en": "Text"
+  },
+  "scenes": [
+   {
+    "type": "title",
+    "fa": "عنوان",
+    "ku": "ناونیشان",
+    "en": "Title"
+   },
+   {
+    "type": "section",
+    "fa": "بخش جدید",
+    "ku": "بەشی نوێ",
+    "en": "Section"
+   },
+   {
+    "type": "bullets",
+    "fa": "نکات",
+    "ku": "خاڵەکان",
+    "en": "Bullet points"
+   },
+   {
+    "type": "text",
+    "fa": "متن",
+    "ku": "دەق",
+    "en": "Text"
+   },
+   {
+    "type": "quote",
+    "fa": "نقل‌قول",
+    "ku": "وتە",
+    "en": "Quote"
+   },
+   {
+    "type": "verse",
+    "fa": "شعر / ترانه",
+    "ku": "شیعر / گۆرانی",
+    "en": "Poem / lyrics"
+   },
+   {
+    "type": "outro",
+    "fa": "پایان",
+    "ku": "کۆتایی",
+    "en": "Outro"
+   },
+   {
+    "type": "chat",
+    "fa": "گفت‌وگوی چت",
+    "ku": "گفتوگۆی چات",
+    "en": "Chat conversation"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "تصویر",
+   "ku": "وێنە",
+   "en": "Media"
+  },
+  "scenes": [
+   {
+    "type": "image",
+    "fa": "تصویر",
+    "ku": "وێنە",
+    "en": "Image"
+   },
+   {
+    "type": "split",
+    "fa": "تصویر + متن",
+    "ku": "وێنە + دەق",
+    "en": "Image + text"
+   },
+   {
+    "type": "profile",
+    "fa": "پروفایل فرد",
+    "ku": "پرۆفایلی کەس",
+    "en": "Person profile"
+   },
+   {
+    "type": "gallery",
+    "fa": "گالری تصاویر",
+    "ku": "گالێریی وێنە",
+    "en": "Image gallery"
+   },
+   {
+    "type": "reveal",
+    "fa": "قبل و بعد",
+    "ku": "پێش و پاش",
+    "en": "Before / after"
+   },
+   {
+    "type": "clip",
+    "fa": "ویدیو / کلیپ",
+    "ku": "ڤیدیۆ / کلیپ",
+    "en": "Video clip"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "داده",
+   "ku": "داتا",
+   "en": "Data"
+  },
+  "scenes": [
+   {
+    "type": "chart",
+    "fa": "نمودار",
+    "ku": "هێڵکاری",
+    "en": "Chart"
+   },
+   {
+    "type": "stats",
+    "fa": "اعداد کلیدی",
+    "ku": "ژمارە سەرەکییەکان",
+    "en": "Key numbers"
+   },
+   {
+    "type": "table",
+    "fa": "جدول",
+    "ku": "خشتە",
+    "en": "Table"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "آموزش",
+   "ku": "فێرکاری",
+   "en": "Learning"
+  },
+  "scenes": [
+   {
+    "type": "term",
+    "fa": "تعریف / واژه",
+    "ku": "پێناسە / وشە",
+    "en": "Definition"
+   },
+   {
+    "type": "compare",
+    "fa": "مقایسه",
+    "ku": "بەراورد",
+    "en": "Compare"
+   },
+   {
+    "type": "cards",
+    "fa": "کارت‌ها",
+    "ku": "کارتەکان",
+    "en": "Feature cards"
+   },
+   {
+    "type": "steps",
+    "fa": "مراحل",
+    "ku": "هەنگاوەکان",
+    "en": "Steps"
+   },
+   {
+    "type": "timeline",
+    "fa": "خط زمان",
+    "ku": "هێڵی کات",
+    "en": "Timeline"
+   },
+   {
+    "type": "formula",
+    "fa": "فرمول",
+    "ku": "فۆرمول",
+    "en": "Formula"
+   },
+   {
+    "type": "quiz",
+    "fa": "پرسش و پاسخ",
+    "ku": "پرسیار و وەڵام",
+    "en": "Quiz"
+   },
+   {
+    "type": "mindmap",
+    "fa": "نقشه‌ی ذهنی",
+    "ku": "نەخشەی بیر",
+    "en": "Mind map"
+   },
+   {
+    "type": "timer",
+    "fa": "شمارش معکوس",
+    "ku": "ژمێرەری کات",
+    "en": "Countdown"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "آی‌تی و برنامه‌نویسی",
+   "ku": "ئایتی و پڕۆگرامسازی",
+   "en": "IT & programming"
+  },
+  "scenes": [
+   {
+    "type": "code",
+    "fa": "کد",
+    "ku": "کۆد",
+    "en": "Code"
+   },
+   {
+    "type": "flow",
+    "fa": "فلوچارت",
+    "ku": "فلۆچارت",
+    "en": "Flowchart"
+   },
+   {
+    "type": "network",
+    "fa": "نقشه‌ی شبکه",
+    "ku": "نەخشەی تۆڕ",
+    "en": "Network map"
+   },
+   {
+    "type": "sequence",
+    "fa": "دیاگرام توالی",
+    "ku": "دیاگرامی زنجیرە",
+    "en": "Sequence diagram"
+   },
+   {
+    "type": "terminal",
+    "fa": "ترمینال / خط فرمان",
+    "ku": "تێرمیناڵ / هێڵی فەرمان",
+    "en": "Terminal / command line"
+   },
+   {
+    "type": "filetree",
+    "fa": "درخت پوشه و فایل",
+    "ku": "دار پەڕگە و بەرگ",
+    "en": "Folder / file tree"
+   },
+   {
+    "type": "layers",
+    "fa": "لایه‌ها / مدل OSI",
+    "ku": "چین‌ەکان / مۆدێلی OSI",
+    "en": "Layers / OSI model"
+   },
+   {
+    "type": "bits",
+    "fa": "اعداد دودویی / هگزادسیمال",
+    "ku": "ژمارەی دووانی / هێکساکەیدی",
+    "en": "Binary / hex numbers"
+   },
+   {
+    "type": "er",
+    "fa": "نمودار ER (پایگاه داده)",
+    "ku": "دیاگرامی ER (بنکەدراوە)",
+    "en": "ER diagram (database)"
+   },
+   {
+    "type": "demo",
+    "fa": "دموی نرم‌افزار (اشاره‌گر متحرک)",
+    "ku": "دیمۆی نەرمەواڵە (نیشانەدەری جوڵاو)",
+    "en": "Software demo (animated cursor)"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "ویندوز",
+   "ku": "ویندۆز",
+   "en": "Windows"
+  },
+  "scenes": [
+   {
+    "type": "winscreen",
+    "fa": "ویندوز: صفحه‌ی تعاملی",
+    "ku": "ویندۆز: شاشەی کارلێککەر",
+    "en": "Windows: interactive screen"
+   },
+   {
+    "type": "winanatomy",
+    "fa": "ویندوز: نقشه‌ی اجزا (شماره‌گذاری)",
+    "ku": "ویندۆز: نەخشەی بەشەکان",
+    "en": "Windows: labelled parts"
+   },
+   {
+    "type": "winkeys",
+    "fa": "ویندوز: کلیدهای میان‌بر",
+    "ku": "ویندۆز: کورتەڕێکان",
+    "en": "Windows: keyboard shortcuts"
+   },
+   {
+    "type": "winpath",
+    "fa": "ویندوز: مسیر رسیدن به تنظیم",
+    "ku": "ویندۆز: ڕێگای گەیشتن",
+    "en": "Windows: where to find it (path)"
+   },
+   {
+    "type": "windialog",
+    "fa": "ویندوز: پنجره‌ی پیام / خطا / UAC",
+    "ku": "ویندۆز: پەنجەرەی پەیام / هەڵە",
+    "en": "Windows: dialog / error / UAC"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "تبلیغات و معرفی محصول",
+   "ku": "ڕیکلام و ناساندنی بەرهەم",
+   "en": "Promo & product"
+  },
+  "scenes": [
+   {
+    "type": "devices",
+    "fa": "نمایش محصول روی دستگاه",
+    "ku": "پیشاندانی بەرهەم لەسەر ئامێر",
+    "en": "Product on a device"
+   },
+   {
+    "type": "features",
+    "fa": "ویژگی‌های محصول",
+    "ku": "تایبەتمەندییەکانی بەرهەم",
+    "en": "Feature highlights"
+   },
+   {
+    "type": "download",
+    "fa": "دانلود و دعوت به اقدام",
+    "ku": "دابەزاندن و بانگەواز",
+    "en": "Download & call to action"
+   },
+   {
+    "type": "kinetic",
+    "fa": "تایپوگرافی متحرک",
+    "ku": "تایپۆگرافیی جوڵاو",
+    "en": "Kinetic typography"
+   },
+   {
+    "type": "logoreveal",
+    "fa": "نمایش لوگو (سینمایی)",
+    "ku": "پیشاندانی لۆگۆ (سینەمایی)",
+    "en": "Logo reveal"
+   },
+   {
+    "type": "pricing",
+    "fa": "قیمت و پلن‌ها",
+    "ku": "نرخ و پلانەکان",
+    "en": "Pricing plans"
+   },
+   {
+    "type": "reviews",
+    "fa": "امتیاز و نظر کاربران",
+    "ku": "هەڵسەنگاندن و بۆچوونی بەکارهێنەران",
+    "en": "Rating & testimonials"
+   },
+   {
+    "type": "platforms",
+    "fa": "همه‌ی پلتفرم‌ها (مرکز و شاخه‌ها)",
+    "ku": "هەموو پلاتفۆرمەکان",
+    "en": "All platforms (hub)"
+   },
+   {
+    "type": "launch",
+    "fa": "شمارش معکوس عرضه",
+    "ku": "ژمێرەی پاشەوە بۆ دەرچوون",
+    "en": "Launch countdown"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "الکترونیک",
+   "ku": "ئەلکترۆنیک",
+   "en": "Electronics"
+  },
+  "scenes": [
+   {
+    "type": "component",
+    "fa": "معرفی قطعه‌ی الکترونیکی",
+    "ku": "ناساندنی پارچەی ئەلکترۆنی",
+    "en": "Component introduction"
+   },
+   {
+    "type": "resistorcode",
+    "fa": "خواندن مقاومت با نوار رنگی",
+    "ku": "خوێندنەوەی بەرگر بە ڕەنگ",
+    "en": "Resistor colour code"
+   },
+   {
+    "type": "circuit",
+    "fa": "مدار الکتریکی (با جریان متحرک)",
+    "ku": "سووڕی کارەبایی (کارەنتی جوڵاو)",
+    "en": "Circuit diagram (animated current)"
+   },
+   {
+    "type": "ohm",
+    "fa": "قانون اهم (مثال حل‌شده)",
+    "ku": "یاسای ئۆم (نموونەی چارەسەرکراو)",
+    "en": "Ohm's law (worked example)"
+   },
+   {
+    "type": "scope",
+    "fa": "اسیلوسکوپ و شکل موج",
+    "ku": "ئۆسیلۆسکۆپ و شێوەی شەپۆل",
+    "en": "Oscilloscope & waveforms"
+   },
+   {
+    "type": "gates",
+    "fa": "گیت منطقی و جدول درستی",
+    "ku": "دەروازەی لۆجیکی و خشتەی ڕاستی",
+    "en": "Logic gate & truth table"
+   },
+   {
+    "type": "meter",
+    "fa": "مولتی‌متر (اندازه‌گیری)",
+    "ku": "مەڵتیمیتەر (پێوان)",
+    "en": "Multimeter (measuring)"
+   },
+   {
+    "type": "pinout",
+    "fa": "پایه‌های آی‌سی و ترانزیستور (پین‌اوت)",
+    "ku": "قاچەکانی ئای‌سی و ترانزیستۆر (پین‌ئاوت)",
+    "en": "Pinout (IC, transistor, regulator)"
+   },
+   {
+    "type": "breadboard",
+    "fa": "بردبورد (ساختار و ساخت مدار)",
+    "ku": "بۆردبۆرد (پێکهاتە و دروستکردن)",
+    "en": "Breadboard (anatomy & building)"
+   },
+   {
+    "type": "symbols",
+    "fa": "نمادهای مداری (و قطعه‌ی واقعی)",
+    "ku": "هێماکانی سووڕ (و پارچەی ڕاستەقینە)",
+    "en": "Schematic symbols (and the real part)"
+   },
+   {
+    "type": "prefixes",
+    "fa": "پیشوندهای واحد (k، M، m، µ…)",
+    "ku": "پێشگرەکانی یەکە (k، M، m، µ…)",
+    "en": "Unit prefixes (k, M, m, µ …)"
+   }
+  ]
+ },
+ {
+  "name": {
+   "fa": "آزاد",
+   "ku": "ئازاد",
+   "en": "Free"
+  },
+  "scenes": [
+   {
+    "type": "canvas",
+    "fa": "بوم آزاد",
+    "ku": "تابلۆی ئازاد",
+    "en": "Free canvas"
+   }
+  ]
+ }
+]

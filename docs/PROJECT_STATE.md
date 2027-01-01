@@ -1,7 +1,6 @@
 # PROJECT_STATE
-
 ## 1. Summary
-Nigar Studio v1.23.8: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.9: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -50,6 +49,7 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 18 Risk R8: very deeply nested JSON is rejected (v1.23.6)
 ✅ 19 Risk R15: asset references are walked without recursion (v1.23.7)
 ✅ 20 Risk R6: the home page counts scene types from the engine (v1.23.8)
+✅ 21 Risk R16: guide and README list all scene types (v1.23.9)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
@@ -58,7 +58,6 @@ No open reproduced bugs. Risks:
 - R3 .nigar is per project only; version history and unused assets are not included.
 - R4 Deleting a project keeps its files (asset deletion is now protected).
 - R5 Non-English comments: ~80 lines by a rough scan (templates.js hits may be template text). Exact count UNVERIFIED.
-- R16 README.md and the guide (tools/build_guide.py) still say 35 scene types; the engine registers 62.
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
 ## Verification (stage 9c)
@@ -113,11 +112,11 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 21 (v1.23.9): risk R16: README and guide describe 35 scene types; document all registered ones.
-Files: tools/build_guide.py, README.md, engine scene files (read). Rebuild the guide with build_guide.py.
-Done when: counts and the guide's scene list match the engine registry.
-Verified in stage 20: manage.py test (52), ci.sh (29/29), home page count in fa/ku/en (jsdom).
-UNVERIFIED: GitHub Actions, manual use in a real browser.
+Stage 22 (v1.23.10): risk R5: check whether non-English comments remain (stage 8 may already have fixed all).
+Files: a script scan of comments only; translate only what is really left. No behaviour change.
+Done when: an exact count is recorded, and R5 is removed or the remaining comments are translated.
+Verified in stage 21: ci.sh (29/29), manage.py test (52), guide rebuilt.
+UNVERIFIED: guide appearance in a browser, GitHub Actions.
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
 - v1.10.1 (stage 2): pruning of auto versions, safe .nigar import, export test on fresh clone, 26 tests.
@@ -147,3 +146,4 @@ UNVERIFIED: GitHub Actions, manual use in a real browser.
 - v1.23.6 (stage 18): nesting depth limit, 50 Django tests.
 - v1.23.7 (stage 19): deep old rows restore and stay protected, 52 Django tests.
 - v1.23.8 (stage 20): scene-type count on the home page taken from the engine.
+- v1.23.9 (stage 21): full scene list in the guide, drift checked by check_catalog.
