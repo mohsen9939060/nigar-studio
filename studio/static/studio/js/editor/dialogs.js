@@ -90,7 +90,7 @@
   D.autoTiming = async () => {
     const n = S.P.scenes.filter((s) => s.narr && !(s.audio && s.audio.asset)).length; if (!n) { NS.toast(t("auto_timing_none"), ""); return; }
     if (!(await NS.confirm(t("auto_timing_confirm", { n: NS.digits(n, L()) })))) return;
-    S.mutate((P) => { P.scenes.forEach((s) => { if (s.narr && !(s.audio && s.audio.asset)) { const words = s.narr.trim().split(/\s+/).length, est = Math.round((words / 2.5 + 1.2) * 10) / 10, def = NS.SCENES[s.type].dur(s.data); s.dur = Math.max(est, Math.round(def * 10) / 10); } }); }); NS.toast(t("auto_timing_done"), "ok");
+    S.mutate((P) => { P.scenes.forEach((s) => { if (s.narr && !(s.audio && s.audio.asset)) { s.dur = NS.narrDur(s); } }); }); NS.toast(t("auto_timing_done"), "ok");
   };
 
   // ============================================================================ TTS (optional server voices)

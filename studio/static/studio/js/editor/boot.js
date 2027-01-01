@@ -28,7 +28,9 @@
   function keys() {
     addEventListener("keydown", (e) => {
       if (e.defaultPrevented || ((e.key === " " || e.key === "Enter") && e.target.matches && e.target.matches("button, a[href]") && NS.kbFocus(e.target))) return;
-      const tag = (e.target.tagName || "").toUpperCase(), typing = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable, mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+      const tag = (e.target.tagName || "").toUpperCase(), typing = /INPUT|TEXTAREA|SELECT/.test(tag) || e.target.isContentEditable, mod = e.ctrlKey || e.metaKey, 
+        // with Ctrl/⌘ on a non-Latin layout (Persian, Kurdish, …) e.key is not a Latin letter: use the physical key instead
+        k = mod && !/^[a-z]$/i.test(e.key) && /^Key[A-Z]$/.test(e.code) ? e.code.slice(3).toLowerCase() : e.key.toLowerCase();
       if (document.querySelector(".veil,.full")) { if (mod && k === "k" && !document.querySelector(".full")) e.preventDefault(); return; }
       if (mod && k === "z") { if (typing && tag !== "BODY") { /* native undo inside fields is fine, but project undo wins when the field is untouched */ } e.preventDefault(); e.shiftKey ? S.doRedo() : S.doUndo(); return; } if (mod && k === "y") { e.preventDefault(); S.doRedo(); return; }
       if (mod && k === "s") { e.preventDefault(); S.save({ force: true }).then(() => NS.toast(t("saved"), "ok", 1400)); return; } if (mod && k === "k") { e.preventDefault(); NS.dialogs.palette(); return; } if (mod && k === "e") { e.preventDefault(); NS.dialogs.exportDlg(); return; } if (mod && k === "d" && !typing) { e.preventDefault(); S.sel && S.dupScene(S.sel); return; }

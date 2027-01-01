@@ -106,7 +106,7 @@
     return mk(type, type === "terminal" ? { title: sc.title || "bash", code } : type === "demo" ? { title: sc.title, steps: code } : { title: sc.title, code });
   }
   function build(sc) {
-    const mk = (type, data, extra = {}) => NS.normScene(Object.assign({ type, data, narr: sc.narr.join(" "), note: sc.note.join("\n") }, extra)), res = [];
+    const mk = (type, data, extra = {}) => { const s = NS.normScene(Object.assign({ type, data, narr: sc.narr.join(" "), note: sc.note.join("\n") }, extra)); if (s && s.narr.trim()) s.dur = NS.narrDur(s); return s; }, res = [];
     const lists = sc.lists.filter((l) => l.items.length), first = lists[0];
     if (sc.kind === "title") return [mk("title", { title: sc.title, sub: sc.paras.join(" "), meta: sc.lists[0] ? sc.lists[0].items.join(" · ") : "" })];
     if (sc.kind === "outro") { const handle = sc.paras.find((p) => /^@\S+/.test(p)) || ""; return [mk("outro", { title: sc.title, sub: sc.paras.filter((p) => p !== handle).join(" "), lines: [], handle })]; }
