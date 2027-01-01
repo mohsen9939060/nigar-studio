@@ -336,7 +336,7 @@ def asset_file(request, pk):
 
 def _uses(text, asset_id):
     try:
-        return '"asset"' in text and asset_id in bundlesvc.asset_ids(json.loads(text))
+        return any(f'"{k}"' in text for k in bundlesvc.ASSET_KEYS) and asset_id in bundlesvc.asset_ids(json.loads(text))
     except (ValueError, RecursionError):
         return False
 

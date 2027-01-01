@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-STUDIO_VERSION = "1.23.11"
+STUDIO_VERSION = "1.23.12"
 
 
 def _load_dotenv(path):

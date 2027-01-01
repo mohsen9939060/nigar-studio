@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.12
+- Fixed: the second screenshot of the devices scene (`asset2`) and the global background image (`bgAsset`) were not counted as used. They could be deleted without a warning, were left out of `.nigar` files, and could point to the wrong file after a restore. No migration. `.nigar` files exported earlier do not contain these images: export them again.
+- New: `python manage.py cleanup_media` lists unused media and orphan files; `--delete` removes them.
+
 ## 1.23.11
 - CI: new check_comments test fails on Persian or Kurdish comments and docstrings (dev-only dependency: acorn).
 - Translated two comment lines in requirements.txt that the 1.23.10 check had missed.

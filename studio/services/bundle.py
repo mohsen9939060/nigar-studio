@@ -33,30 +33,36 @@ def safe_mime(kind, mime):
     return mime if mime in MIMES.get(kind, ()) else "application/octet-stream"
 
 
+# Every key of the project JSON that holds an asset id. A new asset field in the engine must be added here
+# (a test compares this list with the engine's field definitions).
+ASSET_KEYS = ("asset", "asset2", "bgAsset")
+
+
 def _asset_refs(node):
     """
-    Yield every dict holding a file reference. Convention: an int stored under a key named 'asset'.
+    Yield (dict, key) for every file reference: an int stored under one of ASSET_KEYS.
     Iterative, so rows saved before the depth limit cannot overflow the stack.
     """
     stack = [node]
     while stack:
         node = stack.pop()
         if isinstance(node, dict):
-            v = node.get("asset")
-            if isinstance(v, int) and not isinstance(v, bool):
-                yield node
+            for key in ASSET_KEYS:
+                v = node.get(key)
+                if isinstance(v, int) and not isinstance(v, bool):
+                    yield node, key
             stack.extend(node.values())
         elif isinstance(node, list):
             stack.extend(node)
 
 
 def asset_ids(data):
-    return {d["asset"] for d in _asset_refs(data)}
+    return {d[key] for d, key in _asset_refs(data)}
 
 
 def remap(data, mapping):
-    for d in _asset_refs(data):
-        d["asset"] = mapping.get(d["asset"])
+    for d, key in _asset_refs(data):
+        d[key] = mapping.get(d[key])
     return data
 
 

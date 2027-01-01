@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import shutil
 import tempfile
 import zipfile
@@ -8,7 +9,9 @@ from pathlib import Path
 from django.utils import timezone
 from unittest import mock
 
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import CommandError, call_command
 from django.test import TestCase, override_settings
 
 from .models import Asset, Project, ProjectVersion
@@ -657,3 +660,67 @@ class EngineManifestTests(TestCase):
         html = self.client.get("/").content.decode()
         found = re.findall(r"studio/js/engine/\w+\.js", html)
         self.assertEqual(found, scripts("home"))
+
+
+@override_settings(MEDIA_ROOT=_MEDIA)
+class CleanupTests(TestCase):
+    def setUp(self):
+        shutil.rmtree(Path(_MEDIA) / "assets", ignore_errors=True)
+
+    def asset(self, n):
+        return bundle.store(PNG + bytes([n]), f"{n}.png", "image", "image/png")
+
+    def run_command(self, *args):
+        out = io.StringIO()
+        call_command("cleanup_media", *args, stdout=out)
+        return out.getvalue()
+
+    def test_only_unreferenced_media_is_deleted(self):
+        a, second, background, in_history, unused = (self.asset(n) for n in range(5))
+        p = Project.objects.create(data=json.dumps(
+            {"theme": {"over": {"bgAsset": background.pk}}, "scenes": [{"data": {"asset": a.pk, "asset2": second.pk}}]}))
+        ProjectVersion.objects.create(project=p, data=json.dumps({"scenes": [{"data": {"asset": in_history.pk}}]}))
+        orphan = Path(_MEDIA) / "assets" / "zz" / "lost.bin"
+        orphan.parent.mkdir(parents=True, exist_ok=True)
+        orphan.write_bytes(b"x")
+
+        listed = self.run_command("--min-age-days", "0")
+        self.assertIn("1 unused media, 1 orphan files", listed)
+        self.assertEqual(Asset.objects.count(), 5)
+        self.assertTrue(orphan.exists())
+
+        path = Path(unused.file.path)
+        self.run_command("--min-age-days", "0", "--delete")
+        self.assertEqual(set(Asset.objects.values_list("pk", flat=True)), {a.pk, second.pk, background.pk, in_history.pk})
+        self.assertFalse(path.exists() or orphan.exists())
+        self.assertTrue(all(Path(x.file.path).exists() for x in Asset.objects.all()))
+
+    def test_recent_media_is_kept(self):
+        self.asset(1)
+        self.run_command("--delete")
+        self.assertEqual(Asset.objects.count(), 1)
+
+    def test_unreadable_project_stops_the_command(self):
+        self.asset(1)
+        Project.objects.create(data="{broken")
+        with self.assertRaises(CommandError):
+            self.run_command("--min-age-days", "0", "--delete")
+        self.assertEqual(Asset.objects.count(), 1)
+
+    def test_second_image_and_background_are_protected_and_remapped(self):
+        second, background = self.asset(1), self.asset(2)
+        data = {"theme": {"over": {"bgAsset": background.pk}}, "scenes": [{"data": {"asset2": second.pk}}]}
+        Project.objects.create(data=json.dumps(data))
+        for x in (second, background):
+            self.assertEqual(self.client.delete(f"/api/assets/{x.pk}/").status_code, 409)
+        bundle.remap(data, {second.pk: 70, background.pk: 80})
+        self.assertEqual(bundle.asset_ids(data), {70, 80})
+
+    def test_asset_keys_cover_the_engine_fields(self):
+        keys = set()
+        for f in (Path(settings.BASE_DIR) / "studio/static/studio/js").rglob("*.js"):
+            text = f.read_text(encoding="utf-8")
+            keys |= set(re.findall(r'F\("(\w+)", "asset"', text))
+            keys |= set(re.findall(r'k: "(\w+)", t: "asset"', text))
+        self.assertIn("asset2", keys)
+        self.assertLessEqual(keys, set(bundle.ASSET_KEYS))

@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.11: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.12: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -52,13 +52,14 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 21 Risk R16: guide and README list all scene types (v1.23.9)
 ✅ 22 Risk R5: comment language checked (v1.23.10; missed 2 lines, fixed in 23)
 ✅ 23 CI check for comment language, tools/test/check_comments.js (v1.23.11)
+✅ 24 R4: cleanup_media command; fixed asset2/bgAsset not counted as used (v1.23.12)
 
 ## 5. Open bugs / risks
 No open reproduced bugs. Risks:
 - R1 DJANGO_DEBUG defaults to 1; login off by default, so anyone who reaches the server can download all data
   through /api/backup/. Never expose as-is to a network.
 - R3 .nigar is per project only; version history and unused assets are not included.
-- R4 Deleting a project keeps its files (asset deletion is now protected).
+- R11 A new asset field needs its key in bundle.ASSET_KEYS (test_asset_keys_cover_the_engine_fields).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
 ## Verification (stage 9c)
@@ -66,13 +67,6 @@ Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromi
 at 420px, "match app" video theme resolves to hex colours.
 UNVERIFIED: editor appearance in each theme, manual use in a desktop browser.
 Deferred: component-level rgba/hex colours in app.css are not yet tokens.
-
-## Verification (stage 9b)
-Passed: manage.py test (38); ci.sh (28/28 incl. editor_a11y); headless Chromium 1280px and 360px: no horizontal
-scroll, no script errors, Space presses a focused button.
-UNVERIFIED: screen reader, full manual keyboard pass, media picker and dialogs of the editor in a real browser.
-Deferred: off-screen drawers (narrow widths) stay in the Tab order; canvas elements cannot be selected by
-keyboard; desktop controls stay under 44px (dense layout, 44px only for touch/narrow).
 
 ## Verification (stage 9a)
 Passed: manage.py test (38); ci.sh (27/27 incl. a11y_ui); headless Chromium 360px, fa and en, home page and new-project dialog: no horizontal scroll, controls at least 44px high.
@@ -107,13 +101,13 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 24 (v1.23.12, R4): find media files that no database row refers to (left by deleted projects).
-Files: new studio/management/commands/ command, studio/tests.py. Read models.py and the delete view first and
-confirm that R4 still describes the code.
-Tasks: dry run by default (list and total size); deletion only with an explicit flag. No UI, no migration.
-Done when: tests show that referenced files are never listed or deleted.
-Verified in stage 23: check_comments (self-test included, 179 files, 0 hits; it failed on a planted comment),
-ci.sh (30/30), manage.py test (52). UNVERIFIED: GitHub Actions; romanised Persian is not detected.
+Stage 25 (v1.23.13, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
+Files: studio/views.py, studio/middleware.py, config/settings.py, studio/tests.py. Check the current
+behaviour first. No UI change for local use.
+Done when: tests show local requests work and a remote address gets 403.
+Verified in stage 24: manage.py test (57), ci.sh (30/30). Files: services/cleanup.py,
+management/commands/cleanup_media.py, ASSET_KEYS in services/bundle.py.
+UNVERIFIED: the command on the owner's real data, Windows, GitHub Actions.
 ## 8. CHANGELOG
 - v1.10.x: see CHANGELOG.md.
 - v1.11.0 (stage 3): GitHub Actions, ci.sh, public-repository hardening.
@@ -145,3 +139,4 @@ ci.sh (30/30), manage.py test (52). UNVERIFIED: GitHub Actions; romanised Persia
 - v1.23.9 (stage 21): full scene list in the guide, drift checked by check_catalog.
 - v1.23.10 (stage 22): comment-language check, docs only.
 - v1.23.11 (stage 23): check_comments in CI, requirements.txt comments translated.
+- v1.23.12 (stage 24): asset2/bgAsset fix, cleanup_media, 57 Django tests.
