@@ -1,7 +1,7 @@
 # PROJECT_STATE
 
 ## 1. Summary
-Nigar Studio v1.22.0: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.22.1: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -115,10 +115,10 @@ visual *_shots.js checks, Kurdish wording, AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP
-Stage 11, finish: the owner pushes v1.22.0 and reports the windows-setup job. Green: mark stage 11 done and
+Stage 11, finish: the owner pushes v1.22.1 and reports the windows-setup job. Green: mark stage 11 done and
 move setup.bat out of UNVERIFIED (run.bat stays UNVERIFIED). Red: fix the root cause from the job log.
-Verified so far: the workflow YAML parses; manage.py test (38) on Linux.
-UNVERIFIED: the windows-setup job itself (never run).
+First run (v1.22.0): django and javascript green; windows-setup failed only in manage.py test (1 of 38,
+version pruning with tied timestamps). Fixed in v1.22.1 and reproduced on Linux with a frozen clock.
 
 ## 8. CHANGELOG
 - v1.10.0 (stage 1): added docs; no code change.
@@ -139,3 +139,4 @@ UNVERIFIED: the windows-setup job itself (never run).
 - v1.21.2: copyright holder added to README.
 - v1.21.3 (stage 10): docs only, stale risk R2 removed.
 - v1.22.0 (stage 11): windows-setup CI job.
+- v1.22.1: fixed pruning of auto versions with identical timestamps, 39 Django tests.

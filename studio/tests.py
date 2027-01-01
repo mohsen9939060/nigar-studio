@@ -4,6 +4,7 @@ import shutil
 import tempfile
 import zipfile
 from datetime import timedelta
+from django.utils import timezone
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -310,9 +311,14 @@ class Hardening(TestCase):
             for n in range(1, 7):
                 r = self.client.put(f"/api/projects/{p.pk}/", json.dumps({"data": {"scenes": [], "n": n}}), "application/json")
                 self.assertEqual(r.status_code, 200)
-        autos = [json.loads(v.data)["n"] for v in p.versions.filter(auto=True)]
+        autos = [json.loads(v.data)["n"] for v in p.versions.filter(auto=True).order_by(*views.NEWEST_FIRST)]
         self.assertEqual(autos, [5, 4, 3])  # newest first, each holding the state before its save
         self.assertEqual(p.versions.filter(auto=False).count(), 1)  # manual versions are never pruned
+
+    def test_autosaves_with_identical_timestamps_keep_the_newest(self):
+        """A coarse clock (Windows) can stamp several saves alike; the id must then decide which one is newer."""
+        with mock.patch("django.utils.timezone.now", return_value=timezone.now()):
+            self.test_timed_autosaves_prune_old_auto_versions()
 
     def test_malformed_bundles_are_rejected_not_500(self):
         good = {"magic": bundle.MAGIC, "data": {"scenes": []}}

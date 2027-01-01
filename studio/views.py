@@ -132,6 +132,10 @@ def _count_scenes(raw):
         return 0
 
 
+# The id breaks ties: a coarse clock can give consecutive saves the same created_at.
+NEWEST_FIRST = ("-created_at", "-pk")
+
+
 def _snapshot(p, auto=True, note=""):
     ProjectVersion.objects.create(project=p, data=p.data, title=p.title, auto=auto, note=note[:200],
                                   scenes_count=p.scenes_count, duration=p.duration)
@@ -141,7 +145,7 @@ def _snapshot(p, auto=True, note=""):
 
 def _prune_auto(p):
     """Delete the oldest automatic versions beyond the limit. Manual versions are never touched."""
-    ids = list(ProjectVersion.objects.filter(project=p, auto=True).values_list("pk", flat=True)[KEEP_AUTO_VERSIONS:])
+    ids = list(ProjectVersion.objects.filter(project=p, auto=True).order_by(*NEWEST_FIRST).values_list("pk", flat=True)[KEEP_AUTO_VERSIONS:])
     if ids:
         ProjectVersion.objects.filter(pk__in=ids).delete()
 
@@ -180,7 +184,7 @@ def api_project(request, pk):
         return bad()
     # automatic history: snapshot of the *previous* state at most every few minutes
     if "data" in b and before != p.data and before not in ("", "{}"):
-        last = p.versions.filter(auto=True).first()
+        last = p.versions.filter(auto=True).order_by(*NEWEST_FIRST).first()
         if not last or timezone.now() - last.created_at > AUTO_VERSION_EVERY:
             ProjectVersion.objects.create(project=p, data=before, title=p.title, auto=True, scenes_count=before_n, duration=before_dur)
             _prune_auto(p)
@@ -198,7 +202,7 @@ def api_versions(request, pk):
             note = ""
         _snapshot(p, auto=False, note=note)
     vs = []
-    for v in p.versions.all()[:80]:
+    for v in p.versions.order_by(*NEWEST_FIRST)[:80]:
         if not v.scenes_count:      # old rows: count once, store it, never parse again
             v.scenes_count = _count_scenes(v.data)
             if v.scenes_count:

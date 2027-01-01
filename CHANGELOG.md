@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.22.1
+- Fixed: saves with identical timestamps (coarse clock, seen on Windows) could prune the wrong automatic version and list history out of order. The id now breaks ties. No migration.
+
 ## 1.22.0
 - CI: new windows-setup job runs setup.bat twice and the Django tests on Windows.
 
