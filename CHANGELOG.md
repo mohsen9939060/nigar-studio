@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.21.2
+- Added the copyright holder to README: Mohsen Mohamadian (mohsen9939060).
+
 ## 1.21.1
 - Added LICENSE: project code is GPL-3.0-or-later (owner decision). Bundled fonts and mediabunny keep their own licenses.
 
