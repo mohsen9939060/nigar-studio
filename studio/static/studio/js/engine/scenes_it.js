@@ -169,7 +169,7 @@
   // ============================================================================ TERMINAL
   const TC = new Map();
   function termPlan(d) {
-    const key = d.code + "|" + d.speed; if (TC.has(key)) return TC.get(key); const spd = Math.max(6, +d.speed || 24), items = []; let t = 0.8, prev = null;
+    const key = d.code + "|" + d.speed; if (TC.has(key)) return TC.get(key); const spd = Math.max(6, +d.speed || 24) * (NS.TYPE_RATE || 1), items = []; let t = 0.8, prev = null;
     for (const raw of String(d.code || "").split(/\r?\n/)) {
       let m;
       if ((m = /^(?:\$|>>>|PS>|C:\\>)\s?(.*)$/.exec(raw))) { if (prev === "out") t += 0.55; const start = t, end = t + Math.max(0.35, m[1].length / spd); items.push({ k: "cmd", text: m[1], start, end }); t = end + 0.4; prev = "cmd"; }
@@ -194,7 +194,7 @@
       F("prompt", "text", "اعلان سفارشی (اختیاری)", "پرۆمپتی تایبەت (ئارەزوومەندانە)", "Custom prompt (optional)"), F("speed", "num", "سرعت تایپ (کاراکتر بر ثانیه)", "خێرایی نووسین (پیت لە چرکەیەکدا)", "Typing speed (chars/second)", { min: 6, max: 80 })],
     dur: (d) => termPlan(d).total + 1.8,
     label: (d) => NS.stripMarkup(d.title || ((termPlan(d).items.find((i) => i.k === "cmd") || {}).text || "")),
-    cues: (d) => { const p = termPlan(d), c = []; p.items.forEach((it) => { if (it.k === "cmd") for (let t = it.start; t < it.end && c.length < 40; t += 0.28) c.push({ t, k: "key" }); }); return c; },
+    cues: (d) => { const p = termPlan(d), c = []; p.items.forEach((it) => { if (it.k === "cmd") for (let t = it.start; t < it.end && c.length < 100; t += 0.4) c.push({ t, k: "key" }); }); return c; },
     render(ctx, T, S) {
       const { E, k, d } = S, u = E.u, W = E.W, H = E.H, M = kit.M(E), C = TERM_COLORS, plan = termPlan(d), items = plan.items; if (!items.length) return placeholder(ctx, S, "—");
       const pw = Math.min(W - M * 1.6, 1560 * u), ph = H - M * 1.5, px = (W - pw) / 2, py = M * 0.75, bar = 58 * u, pad = 28 * u, prompt = promptParts(d), plen = prompt.reduce((s, p) => s + p[0].length, 0), win = d.style === "powershell" || d.style === "cmd";

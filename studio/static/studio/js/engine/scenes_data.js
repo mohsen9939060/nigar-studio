@@ -207,9 +207,9 @@
     def: () => ({ title: "main.py", lang: "python", code: "print('Hello')", hl: "", type: true, note: "" }),
     fields: [F("title", "text", "نام فایل", "ناوی فایل", "File name"), F("lang", "sel", "زبان", "زمان", "Language", { opts: OPT([["python", "Python", "Python", "Python"], ["js", "JavaScript", "JavaScript", "JavaScript"], ["html", "HTML", "HTML", "HTML"], ["css", "CSS", "CSS", "CSS"], ["sql", "SQL", "SQL", "SQL"], ["bash", "Bash", "Bash", "Bash"], ["json", "JSON", "JSON", "JSON"], ["c", "C / Java / C#", "C / Java / C#", "C / Java / C#"], ["diff", "تفاوت (diff / git)", "جیاوازی (diff / git)", "Diff (git changes)"]]) }),
       F("code", "code", "کد", "کۆد", "Code", { rows: 8 }), F("hl", "text", "خط‌های برجسته (مثلاً 2-4,7)", "هێڵە دیارەکان (٢-٤,٧)", "Highlight lines (e.g. 2-4,7)"), F("type", "bool", "انیمیشن تایپ", "ئەنیمەیشنی نووسین", "Typing animation"), F("note", "text", "توضیح زیر کد", "ڕوونکردنەوە", "Note below the code")],
-    dur: (d) => 2.4 + Math.min(14, (d.code || "").length / 26) + ((d.code || "").split("\n").length > 0 && d.hl ? 1.5 : 0.8),
+    dur: (d) => 2.4 + Math.min(35, (d.code || "").length / (26 * NS.TYPE_RATE)) + ((d.code || "").split("\n").length > 0 && d.hl ? 1.5 : 0.8),
     label: (d) => d.title || (d.code || "").split("\n")[0].slice(0, 30),
-    cues: (d, dur) => { const n = Math.min(40, Math.floor((d.code || "").length / 14)), tm = Math.min(14, (d.code || "").length / 26); return d.type === false ? [] : Array.from({ length: n }, (_, i) => ({ t: 0.9 + (i / Math.max(1, n)) * tm, k: "key" })); },
+    cues: (d, dur) => { const n = Math.min(40, Math.floor((d.code || "").length / 14)), tm = Math.min(35, (d.code || "").length / (26 * NS.TYPE_RATE)); return d.type === false ? [] : Array.from({ length: n }, (_, i) => ({ t: 0.9 + (i / Math.max(1, n)) * tm, k: "key" })); },
     render(ctx, T, S) {
       const { E, k, d, dur } = S, u = E.u, W = E.W, H = E.H, M = kit.M(E), lines = tokenize(d.code || "", d.lang), hl = hlLines(d.hl), mono = NS.stack("mono"), total = (d.code || "").length;
       const noteH = d.note ? 90 * u : 0, bx = M, bw = W - M * 2, barH = 64 * u, pad = 34 * u, maxBh = H - M * 1.8 - noteH, nLines = Math.max(1, lines.length), want = barH + pad * 2 + nLines * 46 * u * 1.5, bh = Math.min(maxBh, Math.max(want, maxBh * 0.45)), by = (H - bh - noteH) / 2;
@@ -220,8 +220,8 @@
       NS.panel(ctx, bx, by, bw, bh, 22 * u, { fill: bg, stroke: "rgba(255,255,255,.1)", lw: 2 * u, shadow: { c: "rgba(0,0,0,.45)", b: 50 * u, y: 20 * u } });
       ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fillRect(bx + 2 * u, by + 2 * u, bw - 4 * u, barH); ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => NS.circle(ctx, bx + 36 * u + i * 30 * u, by + barH / 2, 9 * u, c));
       NS.text(ctx, d.title || "", bx + bw / 2, by + barH / 2 + 9 * u, 26 * u, { color: "rgba(214,222,235,.7)", fam: mono, w: 400, rtl: false });
-      const typed = d.type === false ? total : Math.floor(prog(T, 0.9, Math.min(14, total / 26) + 0.01, ease.lin) * total), done = typed >= total, lh = fs * 1.5, y0 = by + barH + pad;
-      const focus = hl.size && done ? prog(T, 0.9 + Math.min(14, total / 26) + 0.2, 0.6) : 0; let count = 0;
+      const typed = d.type === false ? total : Math.floor(prog(T, 0.9, Math.min(35, total / (26 * NS.TYPE_RATE)) + 0.01, ease.lin) * total), done = typed >= total, lh = fs * 1.5, y0 = by + barH + pad;
+      const focus = hl.size && done ? prog(T, 0.9 + Math.min(35, total / (26 * NS.TYPE_RATE)) + 0.2, 0.6) : 0; let count = 0;
       ctx.font = NS.fontStr(400, fs, mono); ctx.direction = "ltr"; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic"; const cw = ctx.measureText("M").width;
       lines.forEach((toks, li) => {
         const lineLen = toks.reduce((s, t) => s + t.t.length, 0), y = y0 + li * lh, isHl = hl.has(li + 1);

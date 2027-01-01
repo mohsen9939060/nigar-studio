@@ -1,6 +1,6 @@
 # PROJECT_STATE
 ## 1. Summary
-Nigar Studio v1.23.15: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
+Nigar Studio v1.23.16: Django 5/6 + vanilla JS/Canvas studio that makes educational and promo videos.
 UI languages: fa (default), ckb (cookie value "ku"), en. UI themes: light/sand/sage/dark/dusk/auto. Video themes: 18.
 DB: SQLite (default) or PostgreSQL. Optional: Anthropic/Ollama AI, edge-tts (both need network).
 Target platforms: web app in a desktop browser (Chrome/Edge best), server run on Linux/Windows. No Android, no Docker.
@@ -55,16 +55,21 @@ CHANGELOG and tests show they shipped (stale plan files).
 ✅ 24 R4: cleanup_media command; fixed asset2/bgAsset not counted as used (v1.23.12)
 ✅ 25 docs/SCENE_SYNTAX.md part 1 + scene_syntax test + binding "From text" rule (v1.23.13)
 ✅ 26 SCENE_SYNTAX.md complete (v1.23.14)
-⏳ 27 limit /api/backup/ to this machine (R1); 28 final Manual review
+✅ 27 Bug: record buttons off screen with a long narration script (v1.23.16)
+⏳ 28 limit /api/backup/ to this machine (R1); 29 final Manual review
 
 ## 5. Open bugs / risks
-No open reproduced bugs. Risks:
+B6 (open, also in 1.23.15): live_ui 'Project length = video length' gives 30.2 s for a 30 s video. Risks:
 - R1 DJANGO_DEBUG defaults to 1; login off by default, so anyone who reaches the server can download all data
   through /api/backup/. Never expose as-is to a network.
 - R3 .nigar is per project only; version history and unused assets are not included.
 - R11 A new asset field needs its key in bundle.ASSET_KEYS (test_asset_keys_cover_the_engine_fields).
 - R9 Large backup/restore behind gunicorn/nginx: UNVERIFIED (low priority: local use only).
 - R10 Redaction of browser error texts is best effort; the page asks the user to review the report.
+## Verification (stage 27)
+Reproduced, then fixed, with the owner's 29-scene Kurdish text in headless Chromium (1366x657, 1920x950,
+390x740, vertical video). UNVERIFIED: real microphone, Firefox, a phone.
+
 ## Verification (stage 9c)
 Passed: manage.py test (38); ci.sh (29/29 incl. theme_contrast); headless Chromium: home page in all 5 themes
 at 420px, "match app" video theme resolves to hex colours.
@@ -75,11 +80,6 @@ Deferred: component-level rgba/hex colours in app.css are not yet tokens.
 Passed: manage.py test (38); ci.sh (27/27 incl. a11y_ui); headless Chromium 360px, fa and en, home page and new-project dialog: no horizontal scroll, controls at least 44px high.
 UNVERIFIED: a real screen reader, manual keyboard pass in a desktop browser, GitHub Actions run.
 Deferred findings: the language button's accessible name is "Language", not the visible name; editor not audited.
-
-## Verification (stages 7 and 8, Ubuntu container)
-All three passed manage.py test (38) and ci.sh entries (26/26). Stage 8 batch 2: JS tokens identical without
-comments (41 engine files); non-comment lines of setup.sh and .env.example identical. Batch 1: AST comparison
-without docstrings shows no code change (26 files). Stage 7: home and editor script order identical before/after.
 
 ## Verification (stage 6, Ubuntu container, Python 3.12)
 Passed: setup.sh twice on a clean copy (.env unchanged, existing table kept), run.sh + /healthz, missing Python,
@@ -104,7 +104,7 @@ AI model name default.
 3. (answered) 5 themes are for the UI only; the 18 video themes stay.
 
 ## 7. NEXT STEP (needs "ok")
-Stage 27 (v1.23.16, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
+Stage 28 (v1.23.17, R1): while login is off, answer /api/backup/ and restore only to requests from this machine.
 Files: studio/views.py, studio/middleware.py, config/settings.py, studio/tests.py. Check the current
 behaviour first. No UI change for local use.
 Done when: tests show local requests work and a remote address gets 403.
@@ -146,3 +146,4 @@ UNVERIFIED: a full text written by a fresh chat from the guide; manual browser u
 - v1.23.13 (stage 25): SCENE_SYNTAX.md part 1, scene_syntax test.
 - v1.23.14 (stage 26): SCENE_SYNTAX.md part 2.
 - v1.23.15: rule: SCENE_SYNTAX.md is updated automatically (docs only).
+- v1.23.16 (stage 27): teleprompter layout fix, narrate_ui test.

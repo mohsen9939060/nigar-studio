@@ -28,6 +28,7 @@ run elec_library ./run_elec_library_tests.sh
 for t in a11y_ui backup_ui diag_ui ui clip_ui demo_ui elec_ui layout_ui live_ui promo_ui tts_ui win_ui; do
   run "$t" "./run_$t.sh"
 done
+run narrate_ui ./with_server.sh tools/test/narrate_ui.js
 run export ./with_server.sh tools/test/exporttest.js
 
 [ -n "$GITHUB_STEP_SUMMARY" ] && echo "$TABLE" >>"$GITHUB_STEP_SUMMARY"

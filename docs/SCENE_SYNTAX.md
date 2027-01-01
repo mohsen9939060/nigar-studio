@@ -7,8 +7,20 @@ Give this whole file to Claude in a new chat, then ask, for example:
 - Answer with ONE code block holding only the video text, ready to paste into "From text". No commentary inside it.
 - Write narration and titles in the language the user asks for. Keep keywords, commands and code as shown here.
 - Use only the syntax in this file. Do not invent keywords or block names.
-- Length: plan about 2 spoken words per second. 3 minutes is roughly 300-360 narration words in 14-20 scenes.
-  This is an estimate; the real length is shown on the timeline.
+- Length: every scene lasts as long as its narration (2 words per second) plus a short pause. Write about
+  **115 narration words per minute** of video, in scenes of 40-60 words. Only `//` words count.
+  | Video | Narration words | Scenes |
+  |---|---|---|
+  | 3 min | about 350 | 7-9 |
+  | 10 min | about 1150 | 23-25 |
+  | 30 min | about 3500 | 70 |
+  | 60 min | about 7000 | 140 |
+- If the video is longer than 10 minutes, first list the parts (about 10 minutes each), then write ONE part per
+  reply and wait for "continue". Before sending a part, check its narration word count against the table; if it
+  is short, add explanation and examples. Never claim a duration that the word count does not support.
+- The user joins all parts into one text before pasting, so only part 1 has the title `#` scene and only the last
+  part has the closing `#` heading.
+- The real length is shown on the timeline.
 - Start with one `#` title, use `#` for chapters, `##` for ordinary scenes, and end with a `#` closing heading
   that has no list, code or table.
 - Give every scene narration. Keep on-screen text short: at most 6 list items, about 12 words each.

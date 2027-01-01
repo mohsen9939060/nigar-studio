@@ -61,7 +61,7 @@
       if (s.k === "click" || s.k === "rclick") { st.clicks = [st.mv + 0.12]; hold = st.mv + 0.85; }
       else if (s.k === "dblclick") { st.clicks = [st.mv + 0.12, st.mv + 0.42]; hold = st.mv + 1.1; }
       else if (s.k === "move") hold = st.mv + 0.45;
-      else if (s.k === "type") { st.chars = Array.from(s.text || "").length; st.typeAt = st.mv + (s.x !== undefined ? 0.5 : 0.1); st.typeDur = clamp(st.chars * 0.075, 0.3, 6); if (s.x !== undefined) st.clicks = [st.mv + 0.12]; hold = st.typeAt + st.typeDur + 0.55; }
+      else if (s.k === "type") { st.chars = Array.from(s.text || "").length; st.typeAt = st.mv + (s.x !== undefined ? 0.5 : 0.1); st.typeDur = clamp(st.chars * (0.075 / NS.TYPE_RATE), 0.3, 15); if (s.x !== undefined) st.clicks = [st.mv + 0.12]; hold = st.typeAt + st.typeDur + 0.55; }
       else if (s.k === "highlight") hold = st.mv + 1.8;
       else if (s.k === "key") hold = 1.6;
       else if (s.k === "wait") hold = s.secs;

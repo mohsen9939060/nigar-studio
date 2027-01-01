@@ -44,6 +44,7 @@
   // ---- compile --------------------------------------------------------------------------------------------------------------
   // narration timing: a scene must stay on screen long enough for its script (same 2 words/s as docs/SCENE_SYNTAX.md)
   NS.NARR_WPS = 2;
+  NS.TYPE_RATE = 0.4; // on-screen typing speed (1 = the original speed): terminal, code and cursor tutorials
   NS.narrDur = (s) => { const words = String(s.narr || "").trim().split(/\s+/).filter(Boolean).length, def = NS.SCENES[s.type].dur(s.data); return Math.round(Math.max(def, words ? words / NS.NARR_WPS + 1.2 : 0) * 10) / 10; };
   NS.sceneDur = (s) => { const def = NS.SCENES[s.type]; if (!def) return 3; if (s.audio && s.audio.fit && s.audio.dur) return s.audio.dur + 0.6; return s.dur > 0 ? s.dur : Math.round(def.dur(s.data || def.def()) * 10) / 10; };
   NS.compile = (P) => {

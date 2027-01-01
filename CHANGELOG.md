@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.23.16
+- Fixed: on the voice recording screen a long narration script pushed the record buttons off screen, so only scenes with a short script could be recorded. Now only the script scrolls and the preview shrinks to fit. No migration.
+- New test: tools/test/narrate_ui.js (real browser).
+
 ## 1.23.15
 - Docs only: RULES.md now requires updating docs/SCENE_SYNTAX.md automatically after every visible or audible change.
 
